@@ -34,10 +34,22 @@ import { Unsubscribe } from './routes/Unsubscribe.tsx'
 import { Vinos } from './routes/client/Vinos.tsx'
 import { PlatoPage, VinoPage } from './routes/client/ItemPage.tsx'
 
+// Tarjetas regalo: chunks diferidos para no penalizar el bundle inicial.
+const GiftCardsCatalogPage = lazy(() => import('./pages/giftCards/catalog/catalog.tsx').then((m) => ({ default: m.GiftCardsCatalogPage })))
+const GiftCardsCheckoutPage = lazy(() => import('./pages/giftCards/checkout/checkout.tsx').then((m) => ({ default: m.GiftCardsCheckoutPage })))
+const GiftCardsOrderPage = lazy(() => import('./pages/giftCards/order/order.tsx').then((m) => ({ default: m.GiftCardsOrderPage })))
+const GiftCardsMyCardsPage = lazy(() => import('./pages/giftCards/myCards/myCards.tsx').then((m) => ({ default: m.GiftCardsMyCardsPage })))
+const GiftCardsRecoverPage = lazy(() => import('./pages/giftCards/myCards/myCards.tsx').then((m) => ({ default: m.GiftCardsRecoverPage })))
+const GiftCardsLandingPage = lazy(() => import('./pages/giftCards/landing/landing.tsx').then((m) => ({ default: m.GiftCardsLandingPage })))
+const GiftCardQrPage = lazy(() => import('./pages/giftCards/qr/qrVerify.tsx').then((m) => ({ default: m.GiftCardQrPage })))
+
+const giftFallback = <div data-ui="gc-route-fallback" class="gc-page" aria-busy="true" />
+
 function ClientApp() {
   return (
     <ClientLayout>
       <RouteHead />
+      <Suspense fallback={giftFallback}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/contacto" component={Contacto} />
@@ -100,8 +112,17 @@ function ClientApp() {
         <Route path="/menusanvalentin" component={() => <Placeholder titleKey="nav.valentine" />} />
         <Route path="/regala" component={() => <Placeholder titleKey="nav.gift" />} />
 
+        <Route path="/tarjetas-regalo" component={GiftCardsCatalogPage} />
+        <Route path="/tarjetas-regalo/checkout" component={GiftCardsCheckoutPage} />
+        <Route path="/tarjetas-regalo/recuperar" component={GiftCardsRecoverPage} />
+        <Route path="/tarjetas-regalo/pedido/:sessionId" component={GiftCardsOrderPage} />
+        <Route path="/tarjetas-regalo/t/:token" component={GiftCardsMyCardsPage} />
+        <Route path="/tarjetas-regalo/:slug" component={GiftCardsLandingPage} />
+        <Route path="/gc/v/:qrToken" component={GiftCardQrPage} />
+
         <Route component={NotFound} />
       </Switch>
+      </Suspense>
     </ClientLayout>
   )
 }

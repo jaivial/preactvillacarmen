@@ -18,6 +18,7 @@ const DICT: Dictionary = {
   'nav.reservations': { es: 'Reservas', en: 'Reservations' },
   'nav.valentine': { es: 'San Valent\u00edn', en: "Valentine's" },
   'nav.gift': { es: 'Regala', en: 'Gift' },
+  'nav.giftCards': { es: 'Regalos', en: 'Gifts' },
   'nav.contact': { es: 'Contacto', en: 'Contact' },
   'nav.menusSection': { es: 'Men\u00fas', en: 'Menus' },
   'nav.weddingsEvents': { es: 'Eventos y celebraciones', en: 'Events and celebrations' },

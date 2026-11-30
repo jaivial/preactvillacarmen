@@ -19,6 +19,7 @@ import { equivalentLanguagePath } from '../lib/routes'
 import { prefetchRoute } from '../lib/prefetch'
 import type { PublicVisibleSection, SidebarMenu } from '../lib/types'
 import type { MenuSidebarData } from '../lib/menuApi'
+import { fetchCatalog } from '../lib/giftCards/api'
 
 type NavItem = {
   href: string
@@ -83,6 +84,7 @@ export function ClientHeader() {
   const setFoodShowPrices = useSetAtom(foodShowPricesAtom)
   const setVinosActive = useSetAtom(vinosPageActiveAtom)
   const setPostresActive = useSetAtom(postresPageActiveAtom)
+  const [giftCardsReady, setGiftCardsReady] = useState(false)
 
   const isHome = location === '/'
   const isEventosPage = location === '/eventos'
@@ -119,6 +121,21 @@ export function ClientHeader() {
   useEffect(() => {
     setMobileOpen(false)
   }, [location])
+
+  // Enlace «Regalos» solo si el restaurante tiene Stripe activo (contrato: stripeReady) y ≥1 tarjeta publicada.
+  useEffect(() => {
+    let cancelled = false
+    fetchCatalog()
+      .then((res) => {
+        if (!cancelled) setGiftCardsReady(Boolean(res.stripeReady && res.products.length > 0))
+      })
+      .catch(() => {
+        if (!cancelled) setGiftCardsReady(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // Fetch sidebar menus on mount (lightweight payload).
   useEffect(() => {
@@ -212,9 +229,10 @@ export function ClientHeader() {
       { href: '/arroces-y-paellas', labelKey: 'home.discovery.rice' },
       { href: '/reservas', labelKey: 'nav.reservations' },
       // /regala ocultado del menú (nav.gift) — página sigue accesible por URL.
+      ...(giftCardsReady ? [{ href: '/tarjetas-regalo', labelKey: 'nav.giftCards' }] : []),
       { href: '/contacto', labelKey: 'nav.contact' },
     ]
-  }, [])
+  }, [giftCardsReady])
 
   // Food-type pages reach the nav through their own visibility settings below,
   // so menu sections of the same kind are dropped here to avoid duplicates.
@@ -499,6 +517,11 @@ export function ClientHeader() {
                 <a href={isHome ? '#menus' : lang === 'en' ? '/en#menus' : '/#menus'} class="link link--center">
                   {t('nav.menus')}
                 </a>
+                {giftCardsReady ? (
+                  <Link href="/tarjetas-regalo" className="link link--center" data-ui="header-gift-cards-link">
+                    {t('nav.giftCards')}
+                  </Link>
+                ) : null}
                 <Link href="/reservas" className="link link--center reservaBttn" onMouseEnter={() => prefetchRoute('/reservas')}>
                   {t('nav.reserve')}
                 </Link>
