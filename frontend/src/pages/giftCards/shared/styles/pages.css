@@ -39,7 +39,8 @@
 .gc-sendpills { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .gc-sendpill { display: inline-flex; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--gc-border); border-radius: 999px; padding: 7px 14px; font-size: 0.8rem; }
 .gc-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.gc-vouchers { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); justify-content: center; gap: 16px; width: 100%; }
+.gc-vouchers { display: grid; grid-template-columns: repeat(3, minmax(0, 340px)); justify-content: center; gap: 16px; width: 100%; }
+.gc-status:has(.gc-vouchers) { max-width: 1080px; }
 .gc-small { font-size: 0.75rem; color: var(--gc-text-2); max-width: 380px; }
 .gc-mycards__meta { font-family: ui-monospace, monospace; font-size: 0.78rem; margin: 0 0 28px; }
 .gc-mycards__lead { margin: 24px 0 20px; color: #333; }
@@ -72,15 +73,18 @@
 
 @media (max-width: 1100px) {
   .gc-products { grid-template-columns: repeat(2, 1fr); }
-  .gc-hero, .gc-landing { gap: 28px; }
+  .gc-hero { grid-template-columns: 1fr; gap: 28px; }
+  .gc-hero__lead { max-width: 640px; }
+  .gc-landing { gap: 28px; }
+  .gc-cartbar { width: 100%; }
   .gc-checkout { grid-template-columns: 1fr; }
   .gc-checkout__side { position: static; }
-  .gc-vouchers { grid-template-columns: repeat(2, minmax(0, 300px)); }
+  .gc-vouchers { grid-template-columns: repeat(2, minmax(0, 340px)); }
   .gc-mycards__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 834px) {
-  .gc-how { grid-template-columns: repeat(2, 1fr); }
   .gc-landing { grid-template-columns: 1fr; }
+  .gc-landing__img { aspect-ratio: 16 / 9; }
 }
 @media (max-width: 600px) {
   .gc-page { padding-top: calc(var(--header-h) + 16px); }
@@ -88,6 +92,8 @@
   .gc-how, .gc-products, .gc-vouchers { grid-template-columns: 1fr; }
   .gc-cartbar { bottom: 0; border-radius: 0; width: auto; margin: 24px -1.25rem 0; }
   .gc-recover { grid-template-columns: 1fr; }
+  .gc-line { flex-direction: column; align-items: flex-start; }
+  .gc-cal { max-width: none; }
   .gc-paybar {
     display: flex; position: sticky; bottom: 0; z-index: 20; justify-content: space-between; align-items: center;
     background: #fff; border-top: 1px solid var(--gc-border); padding: 12px 1.25rem; margin: 20px -1.25rem 0;
