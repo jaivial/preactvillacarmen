@@ -7,8 +7,8 @@ import { formatDateEs, formatMoney } from '../../../lib/giftCards/format'
 import { productJsonLd } from '../../../lib/giftCards/seo'
 import type { ProductResponse } from '../../../lib/giftCards/types'
 import { Alert, ConditionsAccordion, MenuChip, ProductCard, QuantityStepper, StatusPill, peopleLabel } from '../../../ui/giftcards'
-import { Placeholder } from '../../../routes/client/Placeholder'
-import { GiftCardsGuard } from '../shared/GiftCardsGuard'
+import { GiftCardsGuard, GiftLoadError, GiftNotFound } from '../shared/GiftCardsGuard'
+import { errorStatus } from '../../../lib/giftCards/useCatalog'
 import { usePageHead } from '../shared/hooks/usePageHead'
 import { LANDING_FAQ } from './constants/faq'
 import { Users } from 'lucide-react'
@@ -16,6 +16,7 @@ import { Users } from 'lucide-react'
 function LandingContent(props: { slug: string }) {
   const [data, setData] = useState<ProductResponse | null>(null)
   const [notFound, setNotFound] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [qty, setQty] = useState(1)
   const [alertOpen, setAlertOpen] = useState(true)
   const [, navigate] = useLocation()
@@ -24,9 +25,14 @@ function LandingContent(props: { slug: string }) {
     let alive = true
     setData(null)
     setNotFound(false)
+    setLoadError(false)
     fetchProduct(props.slug)
       .then((res) => alive && setData(res))
-      .catch(() => alive && setNotFound(true))
+      .catch((err: unknown) => {
+        if (!alive) return
+        if (errorStatus(err) === 404) setNotFound(true)
+        else setLoadError(true)
+      })
     return () => {
       alive = false
     }
@@ -69,7 +75,8 @@ function LandingContent(props: { slug: string }) {
   }, [product, qty, cart, navigate])
   const closeAlert = useCallback(() => setAlertOpen(false), [])
 
-  if (notFound) return <Placeholder title="404" />
+  if (notFound) return <GiftNotFound />
+  if (loadError) return <GiftLoadError />
   if (!product || !data) return <div data-ui="gc-landing-page" data-state="loading" class="gc-page" aria-busy="true" />
 
   return (

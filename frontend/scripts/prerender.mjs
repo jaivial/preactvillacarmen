@@ -273,6 +273,11 @@ const aiCrawlers = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Cla
 // Nada de esto es contenido: ni la API, ni las descargas, ni las URLs con
 // parametros (los enlaces de reserva van con token y no deben indexarse).
 const privatePaths = [
+  // Public catalog API (GET /api/gift-cards, /api/gift-cards/{slug}) stays crawlable so
+  // Googlebot can render the gift card pages; private gift card APIs remain blocked.
+  'Allow: /api/gift-cards',
+  'Disallow: /api/gift-cards/t/', 'Disallow: /api/gift-cards/orders/', 'Disallow: /api/gift-cards/qr/',
+  'Disallow: /api/gift-cards/checkout', 'Disallow: /api/gift-cards/recover', 'Disallow: /api/gift-cards/availability',
   'Disallow: /backoffice', 'Disallow: /downloads/', 'Disallow: /api/', 'Disallow: /*?',
   // Coordination id: gift_cards_seo_routes_v1 - private gift card flows.
   'Disallow: /tarjetas-regalo/checkout', 'Disallow: /tarjetas-regalo/pedido/', 'Disallow: /tarjetas-regalo/t/', 'Disallow: /gc/v/',
