@@ -6,8 +6,8 @@
 .gc-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-bottom: 56px; }
 .gc-hero__lead { max-width: 440px; margin: 18px 0 24px; line-height: 1.55; color: #333; }
 .gc-hero__ctas { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-.gc-hero__art { aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, #c3b6a2, #5f6f61); }
-.gc-hero__art .gc-voucher { width: min(300px, 70%); transform: rotate(-6deg); box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+.gc-hero__art { height: clamp(300px, 30vw, 400px); border-radius: 24px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, #c3b6a2, #5f6f61); }
+.gc-hero__art .gc-voucher { width: 300px; flex: none; transform: rotate(-6deg) scale(0.68); box-shadow: 0 30px 60px rgba(0,0,0,.35); }
 .gc-how { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 56px; }
 .gc-how__item { background: #fff; border: 1px solid var(--gc-border); border-radius: 16px; padding: 22px 18px; text-align: center; display: grid; gap: 6px; justify-items: center; }
 .gc-how__item h3 { margin: 0; font-size: 0.92rem; }
