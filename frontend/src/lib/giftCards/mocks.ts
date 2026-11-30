@@ -101,7 +101,7 @@ export function mockCheckout(): CheckoutResponse {
   return { success: true, sessionId, checkoutUrl: `/tarjetas-regalo/pedido/${sessionId}` }
 }
 
-const MOCK_TOKEN = '0190f0a2-7c1e-7b3a-9f00-1a2b3c4d5e6f'
+const MOCK_TOKEN = '0190f0a2-7c1e-7b3a-9f00-1a2b3c4d5e6f' // gitleaks:allow (fake UUIDv7 mock token)
 const startedAt = new Map<string, number>()
 
 export function mockOrderStatus(sessionId: string): OrderStatusResponse {
