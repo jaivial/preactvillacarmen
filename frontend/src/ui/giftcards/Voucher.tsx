@@ -58,7 +58,7 @@ export function Voucher(props: { card: GiftCard; index: number; total: number; l
         {dedication ? <p data-slot="dedication" class="gc-voucher__dedication">{dedication}</p> : null}
       </div>
       <div data-slot="qr" class="gc-voucher__qr">
-        <QRCode src={card.qrImageUrl} alt={`Código QR de la tarjeta ${card.code}`} size={layout === 'horizontal' ? 140 : 170} dimmed={inactive} />
+        <QRCode src={card.qrImageUrl} value={card.qrUrl} alt={`Código QR de la tarjeta ${card.code}`} size={layout === 'horizontal' ? 140 : 170} dimmed={inactive} />
         <span data-slot="qr-caption" class="gc-voucher__qrcap">{inactive ? 'QR no válido' : 'Muestra este QR en el restaurante'}</span>
         {overlay ? (
           <span data-slot="overlay" class={`gc-voucher__stamp gc-voucher__stamp--${card.status}`}>
