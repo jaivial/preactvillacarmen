@@ -3,7 +3,7 @@ import { Link } from 'wouter-preact'
 import { ArrowLeft, Lock } from 'lucide-react'
 import { useGiftCatalog } from '../../../lib/giftCards/useCatalog'
 import { useGiftCart } from '../../../lib/giftCards/useCart'
-import { formatBookingEs, formatMoney, resolveDateMode } from '../../../lib/giftCards/format'
+import { formatBookingEs, formatMoney, plural, resolveDateMode } from '../../../lib/giftCards/format'
 import { postCheckout } from '../../../lib/giftCards/api'
 import {
   Alert,
@@ -181,7 +181,7 @@ function CheckoutContent() {
           <div data-slot="paybar-info">
             <strong data-slot="paybar-total">{totalLabel}</strong>
             <small data-slot="paybar-meta">
-              {totals.cards} tarjetas · {totals.people} pers.
+              {plural(totals.cards, 'tarjeta', 'tarjetas')} · {totals.people} pers.
             </small>
           </div>
           <button data-slot="paybar-pay" type="button" class="gc-btn gc-btn--primary" disabled={summaryState === 'disabled' || summaryState === 'processing'} onClick={onPay}>

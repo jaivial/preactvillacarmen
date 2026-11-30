@@ -29,6 +29,11 @@ export function computeCartTotals(lines: CartLine[], products: GiftCardProduct[]
   )
 }
 
+/** "1 tarjeta" / "2 tarjetas". */
+export function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`
+}
+
 export function clampQuantity(value: number, max: number): number {
   if (!Number.isFinite(value)) return 0
   return Math.max(0, Math.min(Math.floor(value), Math.max(0, max)))

@@ -3,7 +3,7 @@ import { useLocation } from 'wouter-preact'
 import { ChevronDown, ChevronRight, FileText } from 'lucide-react'
 import { useGiftCatalog } from '../../../lib/giftCards/useCatalog'
 import { useGiftCart } from '../../../lib/giftCards/useCart'
-import { conditionsToItems, formatMoney } from '../../../lib/giftCards/format'
+import { conditionsToItems, formatMoney, plural } from '../../../lib/giftCards/format'
 import { ConditionsAccordion, ProductCard, ProductCardSkeleton } from '../../../ui/giftcards'
 import { GiftCardsGuard } from '../shared/GiftCardsGuard'
 import { HeroArt } from './functionalComponents/HeroArt/HeroArt'
@@ -69,7 +69,7 @@ function CatalogContent() {
           <div data-slot="cartbar" class="gc-cartbar" role="region" aria-label="Tu selección">
             <div data-slot="cartbar-info">
               <strong data-slot="cartbar-count">
-                {totals.cards} {totals.cards === 1 ? 'tarjeta' : 'tarjetas'} · {totals.people} comensales
+                {plural(totals.cards, 'tarjeta', 'tarjetas')} · {plural(totals.people, 'comensal', 'comensales')}
               </strong>
               <small data-slot="cartbar-total">Total {totalLabel}</small>
             </div>

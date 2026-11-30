@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'preact/hooks'
 import { Download, Image as ImageIcon, MessageCircle, Share2 } from 'lucide-react'
-import { conditionsToItems, formatDateEs } from '../../../lib/giftCards/format'
+import { conditionsToItems, formatDateEs, plural } from '../../../lib/giftCards/format'
 import type { GiftCardStatus } from '../../../lib/giftCards/types'
 import { Alert, ConditionsAccordion, StatusPill, Voucher } from '../../../ui/giftcards'
 import { usePageHead } from '../shared/hooks/usePageHead'
@@ -78,7 +78,7 @@ export function GiftCardsMyCardsPage(props: { params: { token: string } }) {
         </p>
         <h1 data-slot="title" class="gc-h1">Tus tarjetas regalo</h1>
         <p data-slot="lead" class="gc-mycards__lead">
-          Hola {first}: aquí tienes tus {cards.length} tarjetas ({data.order.peopleTotal} comensales). Enseña cada QR en el restaurante; puedes reenviarlas a quien quieras.
+          Hola {first}: aquí tienes {cards.length === 1 ? 'tu tarjeta' : `tus ${cards.length} tarjetas`} ({plural(data.order.peopleTotal, 'comensal', 'comensales')}). Enseña cada QR en el restaurante; puedes reenviarlas a quien quieras.
         </p>
         <div data-slot="pills" class="gc-mycards__pills">
           {pills.map((p) => (

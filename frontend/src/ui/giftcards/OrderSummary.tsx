@@ -1,6 +1,6 @@
 import { useMemo } from 'preact/hooks'
 import { Lock, ShieldCheck, Users, LoaderCircle } from 'lucide-react'
-import { formatMoney } from '../../lib/giftCards/format'
+import { formatMoney, plural } from '../../lib/giftCards/format'
 import { Alert } from './Alert'
 
 export type OrderLine = { key: string | number; name: string; quantity: number; unitCents: number }
@@ -38,7 +38,7 @@ export function OrderSummary(props: {
         ))}
       </ul>
       <p data-slot="meta" class="gc-summary__meta">
-        <Users data-slot="meta-icon" size={14} aria-hidden="true" /> {props.cards} tarjetas · {props.people} comensales
+        <Users data-slot="meta-icon" size={14} aria-hidden="true" /> {plural(props.cards, 'tarjeta', 'tarjetas')} · {plural(props.people, 'comensal', 'comensales')}
       </p>
       <div data-slot="total" class="gc-summary__total">
         <span data-slot="total-label">Total (IVA incl.)</span>

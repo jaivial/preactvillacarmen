@@ -56,3 +56,11 @@ describe('nextPollDelay', () => {
     expect(nextPollDelay(20)).toBe(10000)
   })
 })
+
+import { plural } from './format'
+describe('plural', () => {
+  it('uses singular for 1', () => {
+    expect(plural(1, 'tarjeta', 'tarjetas')).toBe('1 tarjeta')
+    expect(plural(2, 'tarjeta', 'tarjetas')).toBe('2 tarjetas')
+  })
+})
