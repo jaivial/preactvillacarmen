@@ -59,7 +59,8 @@ async function doFetchJson<T>(path: string, init?: RequestInit): Promise<T> {
       (data && typeof data === 'object' && data !== null && 'message' in data && typeof (data as any).message === 'string'
         ? (data as any).message
         : `HTTP ${res.status}`) || `HTTP ${res.status}`
-    throw new Error(message)
+    // status lets callers tell a real 404 from a network/blocked failure.
+    throw Object.assign(new Error(message), { status: res.status })
   }
 
   if (data && typeof data === 'object' && data !== null && 'success' in data) {

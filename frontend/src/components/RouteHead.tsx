@@ -9,6 +9,10 @@ import type { PublicMenu, SeoItemRoute } from '../lib/types'
 import { menuSEOContent } from '../lib/menuSeoContent'
 import { absoluteMarkdownUrl } from '../../scripts/lib/public-geo.mjs'
 
+export function isGiftCardsPath(path: string): boolean {
+  return /^(\/en)?\/(tarjetas-regalo|gc\/v)(\/|$)/.test(path)
+}
+
 export function catalogRoutesFor(menus: Record<string, PublicMenu>): MenuRouteEntry[] {
   return Object.values(menus).filter((menu) => menu.active && menu.menu_public_active !== false).map((menu) => {
     return {
@@ -142,6 +146,10 @@ export function RouteHead() {
   const jsonLd = JSON.stringify(structuredData(pathname, catalogRoutes(), catalogItemRoutes()))
 
   useEffect(() => {
+    // Gift card pages: the server ships their head (title, robots, canonical,
+    // JSON-LD) and the pages refine it; the generic 404 metadata must not
+    // overwrite it with noindex (gift_cards_seo_routes_v1).
+    if (isGiftCardsPath(location)) return
     document.title = metadata.title[lang]
     document.documentElement.lang = lang
     const values: Record<string, string> = {
