@@ -209,6 +209,13 @@ const notFoundHtml = htmlFor('/404', notFound, notFoundHead, notFoundData)
 await writeFile(join(dist, '404.html'), notFoundHtml)
 await writeFile(join(dist, 'gone.html'), notFoundHtml)
 
+// Coordination id: gift_cards_seo_routes_v1 - shell for the gift card routes.
+// The backend fills the marker with the SEO head (title, canonical, og:*,
+// JSON-LD) of the catalogue, each active product or the private noindex flows.
+const giftShellData = { ...baseData, menus: {} }
+const giftShellHtml = htmlFor('/tarjetas-regalo', ssr.renderPublicShell('/tarjetas-regalo', giftShellData), '<!--gift-cards-head-->', giftShellData)
+await writeFile(join(dist, 'gift-shell.html'), giftShellHtml)
+
 // Dynamic/private pages still need correct metadata before hydration. Keep
 // their shell at the root; the backend serves it only for manifest app paths.
 const appPaths = routes.flatMap((route) => route.localized ? [route.path, `/en${route.path === '/' ? '' : route.path}`] : [route.path])
@@ -265,7 +272,11 @@ await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"
 const aiCrawlers = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'meta-externalagent']
 // Nada de esto es contenido: ni la API, ni las descargas, ni las URLs con
 // parametros (los enlaces de reserva van con token y no deben indexarse).
-const privatePaths = ['Disallow: /backoffice', 'Disallow: /downloads/', 'Disallow: /api/', 'Disallow: /*?']
+const privatePaths = [
+  'Disallow: /backoffice', 'Disallow: /downloads/', 'Disallow: /api/', 'Disallow: /*?',
+  // Coordination id: gift_cards_seo_routes_v1 - private gift card flows.
+  'Disallow: /tarjetas-regalo/checkout', 'Disallow: /tarjetas-regalo/pedido/', 'Disallow: /tarjetas-regalo/t/', 'Disallow: /gc/v/',
+]
 const robots = [
   'User-agent: *', 'Allow: /', ...privatePaths, '',
   ...aiCrawlers.flatMap((agent) => [`User-agent: ${agent}`, 'Allow: /', ...privatePaths, '']),
