@@ -27,7 +27,7 @@
 .gc-steps { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 28px; list-style: none; padding: 0; }
 .gc-steps li { padding: 5px 12px; border-radius: 999px; font-size: 0.74rem; background: #fff; border: 1px solid var(--gc-border); }
 .gc-steps li.is-done { background: var(--gc-pine); color: #fff; border-color: var(--gc-pine); }
-.gc-checkout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.gc-checkout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
 .gc-checkout__main { display: grid; gap: 20px; }
 .gc-checkout__side { position: sticky; top: calc(var(--header-h) + 16px); display: grid; gap: 16px; }
 .gc-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; }

@@ -25,6 +25,7 @@ import { useAvailability } from './hooks/useAvailability'
 import { buildCheckoutPayload } from './lib/buildPayload'
 
 const STEPS = ['Tarjetas', 'Fecha', 'Datos', 'Pago']
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 function CheckoutContent() {
   const { data } = useGiftCatalog()
@@ -39,7 +40,6 @@ function CheckoutContent() {
   const dateEnabled = dateMode === 'required' || (dateMode === 'optional' && wantsDate)
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7))
   const [booking, setBooking] = useState<{ date?: string; time?: string }>({})
-  const [pickerOpen, setPickerOpen] = useState(true)
   const avail = useAvailability(dateEnabled, month, totals.people, productIds)
 
   // Si cambia el nº de comensales, la fecha elegida puede dejar de ser válida.
@@ -62,19 +62,24 @@ function CheckoutContent() {
   const onSelectDate = useCallback((date: string) => setBooking({ date }), [])
   const onSelectTime = useCallback((time: string) => {
     setBooking((b) => ({ ...b, time }))
-    setPickerOpen(false)
   }, [])
   const onToggleDate = useCallback((v: boolean) => {
     setWantsDate(v)
-    setPickerOpen(true)
     if (!v) setBooking({})
   }, [])
-  const openPicker = useCallback(() => setPickerOpen(true), [])
+  const openPicker = useCallback(() => {
+    const el = document.querySelector<HTMLElement>('[data-ui="pub-booking-date-picker"]')
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el?.querySelector<HTMLButtonElement>('[data-slot="slot"][aria-checked="true"], [data-ui="pub-calendar-day"][aria-pressed="true"]')?.focus({ preventScroll: true })
+  }, [])
 
   const bookingComplete = !!(booking.date && booking.time)
   const bookingSummary = useMemo(
-    () => (bookingComplete ? `${formatBookingEs(booking.date, booking.time)} · ${totals.people} personas` : undefined),
-    [bookingComplete, booking.date, booking.time, totals.people],
+    () =>
+      booking.date
+        ? `${capitalize(formatBookingEs(booking.date, booking.time))} · ${booking.time ? plural(totals.people, 'persona', 'personas') : 'elige la hora'}`
+        : undefined,
+    [booking.date, booking.time, totals.people],
   )
   const disabledReason = useMemo(() => {
     if (totals.cards === 0) return 'Añade al menos una tarjeta.'
@@ -139,8 +144,8 @@ function CheckoutContent() {
         <div data-slot="layout" class="gc-checkout">
           <div data-slot="main" class="gc-checkout__main">
             <CartEditor detailed={detailed} people={totals.people} onQuantity={setQuantity} />
-            <DateModeField mode={dateMode} enabled={wantsDate} onToggle={onToggleDate} summary={bookingSummary} onChangeRequest={bookingComplete ? openPicker : undefined} />
-            {dateEnabled && (pickerOpen || !bookingComplete) ? (
+            <DateModeField mode={dateMode} enabled={wantsDate} onToggle={onToggleDate} summary={bookingSummary} onChangeRequest={booking.date ? openPicker : undefined} />
+            {dateEnabled ? (
               <BookingDatePicker
                 month={month}
                 onMonthChange={setMonth}
