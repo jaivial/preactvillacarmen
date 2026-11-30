@@ -390,6 +390,12 @@ const DICT: Dictionary = {
   'footer.contact': { es: 'Contacto', en: 'Contact' },
   'footer.social': { es: 'Redes', en: 'Social' },
   'footer.openMaps': { es: 'Abrir en Google Maps', en: 'Open in Google Maps' },
+  'footer.explore': { es: 'Explora', en: 'Explore' },
+  'footer.exploreMenus': { es: 'Carta · Menús · Vinos', en: 'Menu · Set menus · Wines' },
+  'footer.giftCards': { es: 'Tarjetas regalo', en: 'Gift cards' },
+  'footer.bookingPolicies': { es: 'Política de reservas', en: 'Booking policy' },
+  'footer.legal': { es: 'Aviso legal', en: 'Legal notice' },
+  'footer.privacy': { es: 'Protección de datos', en: 'Privacy' },
 
   'placeholder.subtitle': { es: 'Ruta creada. P\u00e1gina en migraci\u00f3n.', en: 'Route created. Page in migration.' },
   'placeholder.backHome': { es: 'Inicio', en: 'Home' },
