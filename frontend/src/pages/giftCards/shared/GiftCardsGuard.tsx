@@ -26,8 +26,12 @@ export function GiftLoadError() {
 /** Gating (contrato): sin Stripe charges_enabled → 404 público. */
 export function GiftCardsGuard(props: { children: ComponentChildren }) {
   const { data, loading, error, status } = useGiftCatalog()
+  // gift_cards_seo_routes_v1: el head del servidor (index) manda salvo 404 explícito.
   if (loading) return <div data-ui="gc-guard-loading" class="gc-page" aria-busy="true" />
   if (error) return status === 404 ? <GiftNotFound /> : <GiftLoadError />
-  if (!data?.stripeReady) return <GiftNotFound />
+  // Solo una respuesta explícita stripeReady=false es 404/noindex; datos ausentes
+  // o incompletos (bloqueo, caché, respuesta rara) nunca tocan el robots del servidor.
+  if (data?.stripeReady === false) return <GiftNotFound />
+  if (!data) return <GiftLoadError />
   return <>{props.children}</>
 }
