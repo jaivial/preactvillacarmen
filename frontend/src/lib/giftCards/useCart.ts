@@ -20,7 +20,14 @@ export function useGiftCart(products: GiftCardProduct[]) {
     (productId: number, quantity: number) => {
       const p = byId.get(productId)
       if (!p || p.soldOut) return
-      setLines((prev) => setLineQuantity(prev, productId, clampQuantity(quantity, p.maxPerOrder)))
+      // Persist synchronously: the landing navigates to checkout right after
+      // this call and unmounts before the saveCart effect runs (QA prod
+      // 2026-11-30: «Comprar» opened an empty checkout).
+      setLines((prev) => {
+        const next = setLineQuantity(prev, productId, clampQuantity(quantity, p.maxPerOrder))
+        saveCart(next)
+        return next
+      })
     },
     [byId],
   )

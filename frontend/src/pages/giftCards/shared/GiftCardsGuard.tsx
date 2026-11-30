@@ -1,15 +1,28 @@
 import { useMemo } from 'preact/hooks'
 import type { ComponentChildren } from 'preact'
-import { Placeholder } from '../../../routes/client/Placeholder'
+import { Link } from 'wouter-preact'
 import { useGiftCatalog } from '../../../lib/giftCards/useCatalog'
 import { usePageHead } from './hooks/usePageHead'
-import '../../../ui/giftcards'
+import { Alert } from '../../../ui/giftcards'
 import './styles/pages.css'
 
-/** 404 explícito del API: solo aquí se marca noindex. */
-export function GiftNotFound() {
+/**
+ * 404 explícito del API: solo aquí se marca noindex. Sin el placeholder
+ * genérico «Ruta creada. Página en migración.» (QA prod 2026-11-30).
+ */
+export function GiftNotFound(props: { title?: string; backHref?: string; backLabel?: string }) {
   usePageHead(useMemo(() => ({ robots: 'noindex, follow' }), []))
-  return <Placeholder title="404" />
+  return (
+    <div data-ui="gc-not-found" class="gc-page">
+      <div data-slot="wrap" class="gc-wrap">
+        <Alert tone="info" title={props.title ?? 'Página no encontrada'}>
+          <Link data-slot="back" href={props.backHref ?? '/'} className="gc-textlink">
+            {props.backLabel ?? 'Volver al inicio'}
+          </Link>
+        </Alert>
+      </div>
+    </div>
+  )
 }
 
 /** Fallo de red / API bloqueada: no tocar el head del servidor (sigue index). */
