@@ -356,3 +356,8 @@
   .gc-skel, .gc-spin { animation: none; }
   .gc-acc__chevron, .gc-pcard, .gc-btn { transition: none; }
 }
+
+/* Calendario embebido en GC/DateModeField (Figma P2): ancho completo de la columna */
+.gc-datemode__body { border-top: 1px solid var(--gc-border); padding-top: 16px; }
+.gc-cal--embedded { max-width: none; padding: 0; }
+.gc-cal--embedded .gc-day { aspect-ratio: auto; height: 48px; }

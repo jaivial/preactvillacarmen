@@ -1,4 +1,4 @@
-import type { JSX } from 'preact'
+import type { ComponentChildren, JSX } from 'preact'
 import { useCallback, useId } from 'preact/hooks'
 import { CalendarDays } from 'lucide-react'
 import type { DateMode } from '../../lib/giftCards/format'
@@ -10,6 +10,8 @@ export function DateModeField(props: {
   onToggle: (enabled: boolean) => void
   summary?: string
   onChangeRequest?: () => void
+  /** Contenido embebido (p.ej. Pub/BookingDatePicker) dentro de la card. */
+  children?: ComponentChildren
 }) {
   const { onToggle } = props
   const toggleId = useId()
@@ -45,6 +47,11 @@ export function DateModeField(props: {
               Cambiar
             </button>
           ) : null}
+        </div>
+      ) : null}
+      {props.children ? (
+        <div data-slot="body" class="gc-datemode__body">
+          {props.children}
         </div>
       ) : null}
     </section>

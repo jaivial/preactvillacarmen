@@ -144,9 +144,10 @@ function CheckoutContent() {
         <div data-slot="layout" class="gc-checkout">
           <div data-slot="main" class="gc-checkout__main">
             <CartEditor detailed={detailed} people={totals.people} onQuantity={setQuantity} />
-            <DateModeField mode={dateMode} enabled={wantsDate} onToggle={onToggleDate} summary={bookingSummary} onChangeRequest={booking.date ? openPicker : undefined} />
-            {dateEnabled ? (
-              <BookingDatePicker
+            <DateModeField mode={dateMode} enabled={wantsDate} onToggle={onToggleDate} summary={bookingSummary} onChangeRequest={booking.date ? openPicker : undefined}>
+              {dateEnabled ? (
+                <BookingDatePicker
+                  embedded
                 month={month}
                 onMonthChange={setMonth}
                 days={avail.data?.days ?? []}
@@ -159,7 +160,8 @@ function CheckoutContent() {
                 error={avail.error ?? undefined}
                 onRetry={avail.retry}
               />
-            ) : null}
+              ) : null}
+            </DateModeField>
             <BuyerForm value={buyer} errors={errors} onChange={onBuyer} />
           </div>
           <aside data-slot="side" class="gc-checkout__side">

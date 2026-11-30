@@ -64,6 +64,8 @@ export function BookingDatePicker(props: {
   loading?: boolean
   error?: string
   onRetry?: () => void
+  /** Sin superficie propia: se integra en otra card a ancho completo. */
+  embedded?: boolean
 }) {
   const { month, onMonthChange, onSelectTime } = props
   const [y, m] = month.split('-').map(Number)
@@ -84,7 +86,12 @@ export function BookingDatePicker(props: {
   const state = props.error ? 'error' : props.loading ? 'loading' : props.selectedDate ? 'selected' : 'empty'
 
   return (
-    <section data-ui="pub-booking-date-picker" data-state={state} class="gc-panel gc-cal" aria-label="Calendario de disponibilidad">
+    <section
+      data-ui="pub-booking-date-picker"
+      data-state={state}
+      class={props.embedded ? 'gc-cal gc-cal--embedded' : 'gc-panel gc-cal'}
+      aria-label="Calendario de disponibilidad"
+    >
       <header data-slot="nav" class="gc-cal__nav">
         <button data-slot="prev" type="button" class="gc-iconbtn" onClick={prev} disabled={!canPrev} aria-label="Mes anterior">
           <ChevronLeft data-slot="prev-icon" size={16} aria-hidden="true" />
