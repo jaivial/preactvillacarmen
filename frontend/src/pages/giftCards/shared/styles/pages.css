@@ -3,11 +3,16 @@
 .gc-back { display: inline-flex; gap: 6px; align-items: center; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 3px; margin-bottom: 14px; }
 
 /* P1 */
-.gc-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-bottom: 56px; }
+.gc-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-bottom: 112px; }
 .gc-hero__lead { max-width: 440px; margin: 18px 0 24px; line-height: 1.55; color: #333; }
 .gc-hero__ctas { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-.gc-hero__art { height: clamp(300px, 30vw, 400px); border-radius: 24px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, #c3b6a2, #5f6f61); }
-.gc-hero__art .gc-voucher { width: 300px; flex: none; transform: rotate(-6deg) scale(0.68); box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+.gc-hero__art { position: relative; isolation: isolate; height: clamp(300px, 30vw, 400px); border-radius: 24px; overflow: visible; background: linear-gradient(135deg, #c3b6a2, #5f6f61); }
+.gc-hero__glow { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: radial-gradient(circle at 78% 22%, rgba(255,255,255,.35), transparent 55%); pointer-events: none; }
+/* Ticket sobresaliendo del contenedor: rotado y desplazado hacia la esquina inferior derecha. */
+.gc-hero__ticket { position: absolute; z-index: 1; right: -28px; bottom: -44px; width: 300px; transform: rotate(-7deg) scale(0.82); transform-origin: 100% 100%; filter: drop-shadow(0 34px 40px rgba(18,28,22,.42)) drop-shadow(0 8px 12px rgba(0,0,0,.18)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.gc-hero__art:hover .gc-hero__ticket { transform: rotate(-4deg) scale(0.84) translateY(-6px); }
+.gc-hero__ticket .gc-voucher { width: 300px; }
+@media (prefers-reduced-motion: reduce) { .gc-hero__ticket, .gc-hero__art:hover .gc-hero__ticket { transition: none; transform: rotate(-7deg) scale(0.82); } }
 .gc-how { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 56px; }
 .gc-how__item { background: #fff; border: 1px solid var(--gc-border); border-radius: 16px; padding: 22px 18px; text-align: center; display: grid; gap: 6px; justify-items: center; }
 .gc-how__item h3 { margin: 0; font-size: 0.92rem; }
@@ -102,3 +107,7 @@
   .gc-paybar small { font-size: 0.7rem; color: var(--gc-text-2); }
 }
 .gc-vouchers--single { grid-template-columns: minmax(0, 320px); }
+@media (max-width: 600px) {
+  .gc-hero__ticket { right: -6px; bottom: -36px; transform: rotate(-6deg) scale(0.72); }
+  .gc-hero__art:hover .gc-hero__ticket { transform: rotate(-6deg) scale(0.72); }
+}

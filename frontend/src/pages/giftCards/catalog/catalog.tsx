@@ -3,7 +3,7 @@ import { useLocation } from 'wouter-preact'
 import { ChevronDown, ChevronRight, FileText } from 'lucide-react'
 import { useGiftCatalog } from '../../../lib/giftCards/useCatalog'
 import { useGiftCart } from '../../../lib/giftCards/useCart'
-import { conditionsToItems, formatMoney, plural } from '../../../lib/giftCards/format'
+import { formatMoney, plural } from '../../../lib/giftCards/format'
 import { ConditionsAccordion, ProductCard, ProductCardSkeleton } from '../../../ui/giftcards'
 import { GiftCardsGuard } from '../shared/GiftCardsGuard'
 import { HeroArt } from './functionalComponents/HeroArt/HeroArt'
@@ -18,7 +18,7 @@ function CatalogContent() {
   const [conditionsOpen, setConditionsOpen] = useState(0)
   usePageHead(useMemo(() => ({ title: 'Tarjetas regalo · Alquería Villa Carmen', description: 'Regala una comida en la Alquería Villa Carmen. Compra online y recíbela al momento por email y WhatsApp.' }), []))
 
-  const conditions = useMemo(() => conditionsToItems(products[0]?.conditionsMd ?? ''), [products])
+  const conditions = useMemo(() => products[0]?.conditionsMd ?? '', [products])
   const heroProduct = useMemo(() => products.find((p) => !p.soldOut) ?? products[0], [products])
   const totalLabel = useMemo(() => formatMoney(totals.totalCents), [totals.totalCents])
   const goCheckout = useCallback(() => navigate('/tarjetas-regalo/checkout'), [navigate])
@@ -63,7 +63,7 @@ function CatalogContent() {
             : products.map((p) => <ProductCard key={p.id} product={p} quantity={quantityOf(p.id)} onQuantityChange={setQuantity} onShowConditions={showConditions} />)}
         </div>
 
-        <ConditionsAccordion key={conditionsOpen} id="gc-conditions" items={conditions} defaultOpen={conditionsOpen > 0} />
+        <ConditionsAccordion key={conditionsOpen} id="gc-conditions" md={conditions} defaultOpen={conditionsOpen > 0} />
 
         {totals.cards > 0 ? (
           <div data-slot="cartbar" class="gc-cartbar" role="region" aria-label="Tu selección">

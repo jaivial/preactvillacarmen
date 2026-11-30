@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'preact/hooks'
 import { Download, Image as ImageIcon, MessageCircle, Share2 } from 'lucide-react'
-import { conditionsToItems, formatDateEs, plural } from '../../../lib/giftCards/format'
+import { formatDateEs, plural } from '../../../lib/giftCards/format'
 import type { GiftCardStatus } from '../../../lib/giftCards/types'
 import { Alert, ConditionsAccordion, StatusPill, Voucher } from '../../../ui/giftcards'
 import { usePageHead } from '../shared/hooks/usePageHead'
@@ -28,7 +28,7 @@ export function GiftCardsMyCardsPage(props: { params: { token: string } }) {
     () => cards.map((card, i) => ({ card, index: i + 1 })).filter(({ card }) => filter === 'all' || card.status === filter),
     [cards, filter],
   )
-  const conditions = useMemo(() => conditionsToItems(data?.conditionsMd ?? ''), [data])
+  const conditions = useMemo(() => data?.conditionsMd ?? '', [data])
   const pills = useMemo(
     () =>
       (Object.keys(counts) as GiftCardStatus[])
@@ -116,7 +116,7 @@ export function GiftCardsMyCardsPage(props: { params: { token: string } }) {
           ))}
         </div>
         <div data-slot="stack" class="gc-mycards__stack">
-          <ConditionsAccordion items={conditions} defaultOpen />
+          <ConditionsAccordion md={conditions} defaultOpen />
           {noticeOpen ? (
             <Alert tone="info" title="Este enlace es personal" onClose={closeNotice}>
               Cualquiera con el enlace puede ver y usar los QR. Si lo pierdes, recupéralo con tu email en /tarjetas-regalo/recuperar.

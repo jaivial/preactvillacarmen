@@ -186,7 +186,12 @@
 .gc-acc__title { flex: 1; font-weight: 600; font-size: 0.92rem; }
 .gc-acc__chevron { transition: transform 0.2s ease; }
 .gc-acc.is-open .gc-acc__chevron { transform: rotate(180deg); }
-.gc-acc__list { margin: 0; padding: 0 18px 16px 44px; display: grid; gap: 10px; font-size: 0.88rem; color: #333; }
+.gc-acc__body { padding: 0 18px 16px 44px; display: grid; gap: 10px; font-size: 0.88rem; color: #333; line-height: 1.5; }
+.gc-md p, .gc-md ul, .gc-md ol { margin: 0; }
+.gc-md ul, .gc-md ol { padding-left: 1.1em; display: grid; gap: 8px; }
+.gc-md li::marker { color: var(--gc-gold); }
+.gc-md strong { font-weight: 650; color: #111; }
+.gc-md a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Product card */
 .gc-pcard {
@@ -349,6 +354,7 @@
   .gc-grid2 { grid-template-columns: 1fr; }
   .gc-voucher--horizontal { grid-template-columns: 1fr; }
   .gc-voucher__stamp { right: 8px; }
+  .gc-acc__body { padding: 0 16px 16px 20px; }
   .gc-panel { padding: 20px 16px; }
 }
 
