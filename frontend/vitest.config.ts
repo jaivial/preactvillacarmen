@@ -6,5 +6,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    // jotai imports 'react': inline it so the preset's react → preact/compat
+    // alias applies (otherwise MenuShared.test crashes on React's null dispatcher).
+    server: { deps: { inline: ['jotai'] } },
   },
 })

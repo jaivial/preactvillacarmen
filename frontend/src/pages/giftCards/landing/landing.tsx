@@ -75,7 +75,7 @@ function LandingContent(props: { slug: string }) {
   }, [product, qty, cart, navigate])
   const closeAlert = useCallback(() => setAlertOpen(false), [])
 
-  if (notFound) return <GiftNotFound />
+  if (notFound) return <GiftNotFound title="Esta tarjeta regalo no está disponible" backHref="/tarjetas-regalo" backLabel="Ver todas las tarjetas regalo" />
   if (loadError) return <GiftLoadError />
   if (!product || !data) return <div data-ui="gc-landing-page" data-state="loading" class="gc-page" aria-busy="true" />
 

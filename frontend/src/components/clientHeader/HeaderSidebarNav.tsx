@@ -50,7 +50,11 @@ export function HeaderSidebarNav(props: Props) {
   const { lang, t } = useI18n()
   const { location, items, onClose } = props
 
-  const label = useCallback((item: NavItem) => item.label || t(item.labelKey || ''), [t])
+  // Figma 51:2: in the sidebar the gift link reads «Tarjetas regalo» (header keeps «Regalos»).
+  const label = useCallback(
+    (item: NavItem) => item.label || t(item.labelKey === 'nav.giftCards' ? 'nav.giftCardsLong' : item.labelKey || ''),
+    [t]
+  )
   const completoBadge = useCallback(
     (item: NavItem, scope: string) =>
       item.completo ? (

@@ -101,7 +101,10 @@ function CheckoutContent() {
     const errs = validateBuyer(buyer)
     setErrors(errs)
     if (Object.keys(errs).length || disabledReason) {
-      document.querySelector('[data-ui="gc-buyer-form"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const form = document.querySelector<HTMLElement>('[data-ui="gc-buyer-form"]')
+      form?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      // a11y: focus the first invalid field once the errors render.
+      window.requestAnimationFrame(() => form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus({ preventScroll: true }))
       return
     }
     setPayState('processing')
