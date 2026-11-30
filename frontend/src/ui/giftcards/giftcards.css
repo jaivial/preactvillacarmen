@@ -282,8 +282,10 @@
 .gc-textarea { min-height: 84px; resize: vertical; }
 .gc-field.is-error .gc-input { border-color: var(--gc-err); }
 .gc-field.is-error .gc-hint { color: var(--gc-err); }
-.gc-check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; cursor: pointer; }
-.gc-check input { width: 18px; height: 18px; accent-color: var(--gc-pine); margin: 1px 0 0; flex: none; }
+.gc-check { display: flex; gap: 10px; align-items: center; min-height: 32px; font-size: 0.88rem; }
+.gc-check label { cursor: pointer; flex: 1; padding: 6px 0; }
+.gc-check input { width: 20px; height: 20px; accent-color: var(--gc-pine); margin: 0; flex: none; cursor: pointer; }
+.gc-check input:focus-visible { outline: 2px solid var(--gc-gold); outline-offset: 2px; }
 .gc-check.is-error { color: var(--gc-err); }
 
 /* Date mode */
@@ -295,7 +297,7 @@
 .gc-datemode__summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--gc-surface-2); padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 500; }
 
 /* Calendar */
-.gc-cal { max-width: 360px; display: grid; gap: 14px; padding: 20px; }
+.gc-cal { max-width: 420px; width: 100%; display: grid; gap: 14px; padding: 20px; }
 .gc-cal__nav { display: flex; justify-content: space-between; align-items: center; }
 .gc-cal__title { margin: 0; font-family: var(--font-elegant); font-weight: 500; font-size: 1.25rem; }
 .gc-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }

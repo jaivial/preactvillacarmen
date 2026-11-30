@@ -1,5 +1,5 @@
 import type { JSX } from 'preact'
-import { useCallback } from 'preact/hooks'
+import { useCallback, useId } from 'preact/hooks'
 import { CalendarDays } from 'lucide-react'
 import type { DateMode } from '../../lib/giftCards/format'
 
@@ -12,6 +12,7 @@ export function DateModeField(props: {
   onChangeRequest?: () => void
 }) {
   const { onToggle } = props
+  const toggleId = useId()
   const handle = useCallback((ev: JSX.TargetedEvent<HTMLInputElement>) => onToggle(ev.currentTarget.checked), [onToggle])
   const tag = props.mode === 'required' ? 'Obligatoria' : props.mode === 'optional' ? 'Opcional' : 'No disponible'
   return (
@@ -26,10 +27,12 @@ export function DateModeField(props: {
         <p data-slot="none" class="gc-hint">Estas tarjetas no permiten elegir fecha al comprar: se reserva después llamando al restaurante.</p>
       ) : null}
       {props.mode === 'optional' ? (
-        <label data-slot="toggle" class="gc-check">
-          <input data-slot="toggle-input" type="checkbox" checked={props.enabled} onChange={handle} />
-          <span data-slot="toggle-label">Quiero elegir ya el día de la reserva</span>
-        </label>
+        <div data-slot="toggle" class="gc-check">
+          <input data-slot="toggle-input" id={toggleId} type="checkbox" checked={props.enabled} onChange={handle} />
+          <label data-slot="toggle-label" for={toggleId}>
+            Quiero elegir ya el día de la reserva
+          </label>
+        </div>
       ) : null}
       {props.mode === 'required' && !props.summary ? (
         <p data-slot="required" class="gc-hint">Debes elegir día y hora para continuar.</p>

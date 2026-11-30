@@ -107,14 +107,18 @@ export function BuyerForm(props: { value: BuyerFormValue; errors: BuyerFormError
           onInput={onDedication}
         />
       </div>
-      <label data-slot="terms" class={`gc-check${errors.acceptTerms ? ' is-error' : ''}`}>
-        <input data-slot="terms-input" type="checkbox" checked={value.acceptTerms} onChange={onTerms} />
-        <span data-slot="terms-label">He leído y acepto las condiciones de uso de las tarjetas regalo *</span>
-      </label>
-      <label data-slot="send" class="gc-check">
-        <input data-slot="send-input" type="checkbox" checked={value.sendToRecipient} onChange={onSend} />
-        <span data-slot="send-label">Enviar también al destinatario (email)</span>
-      </label>
+      <div data-slot="terms" class={`gc-check${errors.acceptTerms ? ' is-error' : ''}`}>
+        <input data-slot="terms-input" id="gc-buyer-terms" type="checkbox" checked={value.acceptTerms} onChange={onTerms} aria-invalid={!!errors.acceptTerms} required />
+        <label data-slot="terms-label" for="gc-buyer-terms">
+          He leído y acepto las condiciones de uso de las tarjetas regalo *
+        </label>
+      </div>
+      <div data-slot="send" class="gc-check">
+        <input data-slot="send-input" id="gc-buyer-send" type="checkbox" checked={value.sendToRecipient} onChange={onSend} />
+        <label data-slot="send-label" for="gc-buyer-send">
+          Enviar también al destinatario (email)
+        </label>
+      </div>
       {value.sendToRecipient ? (
         <Field id="recipientEmail" label="Email del destinatario" type="email" value={value.recipientEmail} error={errors.recipientEmail} onInput={setField} />
       ) : null}
