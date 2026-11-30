@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks'
-import { Download, MessageCircle, Share2 } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'preact/hooks'
+import { Download, Image as ImageIcon, MessageCircle, Share2 } from 'lucide-react'
 import { conditionsToItems, formatDateEs } from '../../../lib/giftCards/format'
 import type { GiftCardStatus } from '../../../lib/giftCards/types'
 import { Alert, ConditionsAccordion, StatusPill, Voucher } from '../../../ui/giftcards'
 import { usePageHead } from '../shared/hooks/usePageHead'
-import { rememberPurchaseToken } from '../shared/lib/tokenStore'
 import { InvalidLink } from './functionalComponents/InvalidLink/InvalidLink'
 import { useMyCards } from './hooks/useMyCards'
 import '../../../ui/giftcards'
@@ -18,9 +17,6 @@ export function GiftCardsMyCardsPage(props: { params: { token: string } }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [noticeOpen, setNoticeOpen] = useState(true)
   usePageHead(useMemo(() => ({ title: 'Tus tarjetas regalo · Alquería Villa Carmen', robots: 'noindex, nofollow' }), []))
-  useEffect(() => {
-    if (state === 'ready') rememberPurchaseToken(token)
-  }, [state, token])
 
   const cards = data?.cards ?? []
   const counts = useMemo(() => {
@@ -50,7 +46,6 @@ export function GiftCardsMyCardsPage(props: { params: { token: string } }) {
       /* cancelado */
     }
   }, [shareUrl])
-  const onPrint = useCallback(() => window.print(), [])
   const closeNotice = useCallback(() => setNoticeOpen(false), [])
   const tabs = useMemo(
     () => [
@@ -73,6 +68,8 @@ export function GiftCardsMyCardsPage(props: { params: { token: string } }) {
   if (!data) return <div data-ui="gc-mycards-page" data-state="loading" class="gc-page" aria-busy="true" />
 
   const first = data.order.buyerName.split(' ')[0]
+  const pdfUrl = data.order.receiptPdfUrl || ''
+  const imageUrl = data.order.cardsImageUrl || ''
   return (
     <div data-ui="gc-mycards-page" data-state="ready" class="gc-page">
       <div data-slot="wrap" class="gc-wrap">
@@ -89,9 +86,16 @@ export function GiftCardsMyCardsPage(props: { params: { token: string } }) {
           ))}
         </div>
         <div data-slot="actions" class="gc-mycards__actions">
-          <button data-slot="pdf" type="button" class="gc-btn gc-btn--primary" onClick={onPrint}>
-            Descargar todas (PDF) <Download data-slot="pdf-icon" size={16} aria-hidden="true" />
-          </button>
+          {pdfUrl ? (
+            <a data-slot="pdf" class="gc-btn gc-btn--primary" href={pdfUrl} target="_blank" rel="noopener noreferrer" download>
+              Descargar todas (PDF) <Download data-slot="pdf-icon" size={16} aria-hidden="true" />
+            </a>
+          ) : null}
+          {imageUrl ? (
+            <a data-slot="image" class={pdfUrl ? 'gc-btn' : 'gc-btn gc-btn--primary'} href={imageUrl} target="_blank" rel="noopener noreferrer" download>
+              Descargar imagen <ImageIcon data-slot="image-icon" size={16} aria-hidden="true" />
+            </a>
+          ) : null}
           <a data-slot="whatsapp" class="gc-btn" href={waHref} target="_blank" rel="noopener noreferrer">
             Reenviar por WhatsApp <MessageCircle data-slot="whatsapp-icon" size={16} aria-hidden="true" />
           </a>

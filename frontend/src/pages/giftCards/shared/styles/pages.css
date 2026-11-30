@@ -95,3 +95,4 @@
   .gc-paybar strong { display: block; font-family: var(--font-elegant); font-size: 1.3rem; }
   .gc-paybar small { font-size: 0.7rem; color: var(--gc-text-2); }
 }
+.gc-vouchers--single { grid-template-columns: minmax(0, 320px); }

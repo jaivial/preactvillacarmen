@@ -8,6 +8,7 @@ import type {
   MyCardsResponse,
   OrderStatusResponse,
   ProductResponse,
+  QrCardResponse,
 } from './types'
 
 // Solo desarrollo: datos de ejemplo del diseño Figma (sección 04).
@@ -107,7 +108,15 @@ export function mockOrderStatus(sessionId: string): OrderStatusResponse {
   if (sessionId.includes('fail')) return { success: true, status: 'failed' }
   if (!startedAt.has(sessionId)) startedAt.set(sessionId, Date.now())
   const paid = Date.now() - (startedAt.get(sessionId) || 0) > 3000
-  return paid ? { success: true, status: 'paid', purchaseToken: MOCK_TOKEN } : { success: true, status: 'pending' }
+  return paid
+    ? { success: true, status: 'paid', purchaseToken: MOCK_TOKEN, deliveries: [{ channel: 'email', status: 'sent' }, { channel: 'whatsapp', status: 'sent' }] }
+    : { success: true, status: 'pending' }
+}
+
+export function mockQrCard(qrToken: string): QrCardResponse {
+  const card = mockMyCards(MOCK_TOKEN).cards.find((c) => c.qrUrl.endsWith(qrToken))
+  if (!card) throw new Error('HTTP 404 (mock)')
+  return { success: true, card, purchaseToken: null }
 }
 
 export function mockMyCards(token: string): MyCardsResponse {
@@ -131,7 +140,7 @@ export function mockMyCards(token: string): MyCardsResponse {
   })
   return {
     success: true,
-    order: { number: 'GC-2027-0042', createdAt: '2027-01-14T10:00:00', buyerName: 'Marcos', peopleTotal: 10, totalCents: 43000, currency: 'EUR' },
+    order: { number: 'GC-2027-0042', createdAt: '2027-01-14T10:00:00', buyerName: 'Marcos', peopleTotal: 10, totalCents: 43000, currency: 'EUR', receiptPdfUrl: '', cardsImageUrl: '' },
     cards: [
       base(1, 'Menú degustación para 2', 2, 'available'),
       base(2, 'Menú degustación para 2', 2, 'used'),

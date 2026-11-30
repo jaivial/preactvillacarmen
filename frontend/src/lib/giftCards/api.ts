@@ -7,30 +7,18 @@ import type {
   MyCardsResponse,
   OrderStatusResponse,
   ProductResponse,
+  QrCardResponse,
 } from './types'
 
 /**
  * Cliente de /api/gift-cards (docs/gift-cards/CONTRACT.md).
- * En desarrollo, si el backend aún no expone la ruta (404/503/red) o VITE_GC_MOCKS=1,
- * se usan mocks locales (cargados de forma diferida, fuera del bundle de producción).
+ * Solo con VITE_GC_MOCKS=1 en desarrollo se usan mocks locales (import diferido, fuera del bundle de producción).
  */
-const FORCE_MOCKS = import.meta.env.VITE_GC_MOCKS === '1'
-const DEV = import.meta.env.DEV
+const USE_MOCKS = import.meta.env.DEV && import.meta.env.VITE_GC_MOCKS === '1'
 
 async function withMock<T>(real: () => Promise<T>, mock: (m: typeof import('./mocks')) => T | Promise<T>): Promise<T> {
-  if (DEV && FORCE_MOCKS) return mock(await import('./mocks'))
-  try {
-    return await real()
-  } catch (err) {
-    if (DEV) {
-      const msg = err instanceof Error ? err.message : ''
-      if (/HTTP 404|HTTP 503|HTTP 502|no disponible|Failed to fetch|JSON/i.test(msg) || !msg) {
-        console.warn('[gift-cards] backend no disponible, usando mocks:', msg)
-        return mock(await import('./mocks'))
-      }
-    }
-    throw err
-  }
+  if (USE_MOCKS) return mock(await import('./mocks'))
+  return real()
 }
 
 let catalogPromise: Promise<CatalogResponse> | null = null
@@ -99,6 +87,13 @@ export function postRecover(email: string): Promise<{ success: true }> {
         body: JSON.stringify({ email }),
       }),
     () => ({ success: true as const }),
+  )
+}
+
+export function fetchQrCard(qrToken: string): Promise<QrCardResponse> {
+  return withMock(
+    () => apiGetJson<QrCardResponse>(`/api/gift-cards/qr/${encodeURIComponent(qrToken)}`),
+    (m) => m.mockQrCard(qrToken),
   )
 }
 

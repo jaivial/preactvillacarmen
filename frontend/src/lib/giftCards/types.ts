@@ -58,6 +58,8 @@ export type GiftCardOrder = {
   peopleTotal: number
   totalCents: number
   currency: string
+  receiptPdfUrl?: string
+  cardsImageUrl?: string
 }
 
 export type DayState =
@@ -78,7 +80,11 @@ export type CatalogResponse = { success: true; products: GiftCardProduct[]; stri
 export type ProductResponse = { success: true; product: GiftCardProduct; related: GiftCardProduct[] }
 export type AvailabilityResponse = { success: true; days: AvailabilityDay[]; slots?: Record<string, TimeSlot[]> }
 export type OrderStatus = 'pending' | 'paid' | 'failed' | 'refunded' | 'partially_refunded'
-export type OrderStatusResponse = { success: true; status: OrderStatus; purchaseToken?: string }
+export type DeliveryChannel = 'email' | 'whatsapp'
+export type DeliveryStatus = 'pending' | 'sent' | 'failed' | 'retrying' | 'read'
+export type Delivery = { channel: DeliveryChannel; status: DeliveryStatus }
+export type OrderStatusResponse = { success: true; status: OrderStatus; purchaseToken?: string; deliveries?: Delivery[] }
+export type QrCardResponse = { success: true; card: GiftCard; purchaseToken: string | null }
 export type MyCardsResponse = { success: true; order: GiftCardOrder; cards: GiftCard[]; conditionsMd: string }
 
 export type CartLine = { productId: number; quantity: number }

@@ -1,68 +1,67 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { useLocation } from 'wouter-preact'
 import { QrCode } from 'lucide-react'
-import { fetchMyCards } from '../../../lib/giftCards/api'
+import { fetchQrCard } from '../../../lib/giftCards/api'
 import type { GiftCard } from '../../../lib/giftCards/types'
-import { StatusScreen, Voucher } from '../../../ui/giftcards'
+import { StatusPill, StatusScreen, Voucher } from '../../../ui/giftcards'
 import { usePageHead } from '../shared/hooks/usePageHead'
-import { readPurchaseTokens } from '../shared/lib/tokenStore'
-import { RecoverForm } from '../myCards/functionalComponents/RecoverForm/RecoverForm'
+import { InvalidLink } from '../myCards/functionalComponents/InvalidLink/InvalidLink'
 import '../../../ui/giftcards'
 import '../shared/styles/pages.css'
 
-/**
- * /gc/v/:qrToken — destino del QR impreso.
- * El contrato no expone lookup público por qrToken: si este dispositivo abrió antes el enlace de la compra
- * (token recordado), buscamos la tarjeta y la mostramos / redirigimos a "Mis tarjetas". Si no, pantalla informativa.
- */
+const SUBTITLE: Record<GiftCard['status'], string> = {
+  available: 'Enseña este QR en el restaurante para canjearla.',
+  used: 'Esta tarjeta ya se ha canjeado.',
+  expired: 'Esta tarjeta ha caducado.',
+  voided: 'Esta tarjeta ha sido anulada.',
+  pending_payment: 'El pago de esta tarjeta aún no se ha confirmado.',
+}
+
+/** /gc/v/:qrToken — destino del QR impreso (GET /api/gift-cards/qr/{qrToken}). */
 export function GiftCardQrPage(props: { params: { qrToken: string } }) {
   const qrToken = props.params.qrToken
-  const [, navigate] = useLocation()
-  const [card, setCard] = useState<{ card: GiftCard; token: string } | null>(null)
-  const [done, setDone] = useState(false)
+  const [card, setCard] = useState<GiftCard | null>(null)
+  const [state, setState] = useState<'loading' | 'ready' | 'invalid' | 'offline'>('loading')
   usePageHead(useMemo(() => ({ title: 'Tarjeta regalo · Alquería Villa Carmen', robots: 'noindex, nofollow' }), []))
 
   useEffect(() => {
     let alive = true
-    ;(async () => {
-      for (const token of readPurchaseTokens()) {
-        try {
-          const res = await fetchMyCards(token)
-          const found = res.cards.find((c) => c.qrUrl.endsWith(`/gc/v/${qrToken}`))
-          if (found && alive) {
-            if (res.cards.length > 1) navigate(`/tarjetas-regalo/t/${token}`, { replace: true })
-            else setCard({ card: found, token })
-            return
-          }
-        } catch {
-          /* token caducado: ignorar */
+    setState('loading')
+    fetchQrCard(qrToken)
+      .then((res) => {
+        if (!alive) return
+        if (res.purchaseToken) {
+          window.location.replace('/tarjetas-regalo/t/' + res.purchaseToken)
+          return
         }
-      }
-      if (alive) setDone(true)
-    })()
+        setCard(res.card)
+        setState('ready')
+      })
+      .catch((err: unknown) => {
+        if (!alive) return
+        const msg = err instanceof Error ? err.message : ''
+        setState(/HTTP 4\d\d|no encontrad|not found|válid/i.test(msg) ? 'invalid' : 'offline')
+      })
     return () => {
       alive = false
     }
-  }, [qrToken, navigate])
+  }, [qrToken])
 
   return (
-    <div data-ui="gc-qr-page" data-state={card ? 'card' : done ? 'unknown' : 'loading'} class="gc-page">
+    <div data-ui="gc-qr-page" data-state={state} class="gc-page">
       <div data-slot="wrap" class="gc-wrap">
-        {card ? (
-          <StatusScreen tone="success" icon={<QrCode data-slot="icon-svg" size={28} />} title="Tu tarjeta regalo" text="Enseña este QR en el restaurante para canjearla.">
-            <div data-slot="voucher" class="gc-vouchers" style={{ gridTemplateColumns: 'minmax(0, 320px)' }}>
-              <Voucher card={card.card} index={1} total={1} />
+        {state === 'ready' && card ? (
+          <StatusScreen tone={card.status === 'available' ? 'success' : 'neutral'} icon={<QrCode data-slot="icon-svg" size={28} />} title="Tu tarjeta regalo" text={SUBTITLE[card.status]}>
+            <StatusPill status={card.status} />
+            <div data-slot="voucher" class="gc-vouchers gc-vouchers--single">
+              <Voucher card={card} index={1} total={1} />
             </div>
           </StatusScreen>
-        ) : done ? (
-          <StatusScreen
-            tone="neutral"
-            icon={<QrCode data-slot="icon-svg" size={28} />}
-            title="Tarjeta regalo Villa Carmen"
-            text="Este código QR es una tarjeta regalo. Enséñalo en el restaurante para canjearla. Si eres quien la compró, recupera el acceso a tus tarjetas con tu email."
-          >
-            <RecoverForm />
-          </StatusScreen>
+        ) : state === 'invalid' || state === 'offline' ? (
+          <InvalidLink
+            offline={state === 'offline'}
+            title={state === 'invalid' ? 'Tarjeta no encontrada' : undefined}
+            text={state === 'invalid' ? 'Este código QR no corresponde a ninguna tarjeta regalo. Si la compraste tú, recupera el acceso con tu email.' : undefined}
+          />
         ) : null}
       </div>
     </div>

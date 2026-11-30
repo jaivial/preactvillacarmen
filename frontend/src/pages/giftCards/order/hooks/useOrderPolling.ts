@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'preact/hooks'
 import { fetchOrderStatus } from '../../../../lib/giftCards/api'
 import { nextPollDelay } from '../../../../lib/giftCards/format'
-import type { OrderStatus } from '../../../../lib/giftCards/types'
+import type { Delivery, OrderStatus } from '../../../../lib/giftCards/types'
 
 const TIMEOUT_MS = 120_000
 
-export type PollState = { status: OrderStatus | 'loading' | 'timeout' | 'error'; purchaseToken?: string }
+export type PollState = { status: OrderStatus | 'loading' | 'timeout' | 'error'; purchaseToken?: string; deliveries?: Delivery[] }
 
 /** Polling GET /api/gift-cards/orders/{sessionId} con backoff 2s→10s y timeout 2 min (P3b). */
 export function useOrderPolling(sessionId: string): PollState {
@@ -23,7 +23,7 @@ export function useOrderPolling(sessionId: string): PollState {
         if (!alive) return
         errors = 0
         if (res.status !== 'pending') {
-          setState({ status: res.status, purchaseToken: res.purchaseToken })
+          setState({ status: res.status, purchaseToken: res.purchaseToken, deliveries: res.deliveries })
           return
         }
         setState({ status: 'pending' })

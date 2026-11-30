@@ -1,46 +1,51 @@
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks'
 import { Link, useLocation } from 'wouter-preact'
-import { ArrowLeft, Check, CircleCheck, CircleX, Download, FileText, LoaderCircle, Mail, MessageCircle, RefreshCw, Ticket } from 'lucide-react'
+import { ArrowLeft, CircleCheck, CircleX, Download, LoaderCircle, RefreshCw, Ticket } from 'lucide-react'
 import { fetchMyCards } from '../../../lib/giftCards/api'
 import { saveCart } from '../../../lib/giftCards/cart'
 import { formatMoney } from '../../../lib/giftCards/format'
-import type { MyCardsResponse } from '../../../lib/giftCards/types'
+import type { Delivery, MyCardsResponse } from '../../../lib/giftCards/types'
 import { StatusScreen, Voucher } from '../../../ui/giftcards'
 import { usePageHead } from '../shared/hooks/usePageHead'
-import { rememberPurchaseToken } from '../shared/lib/tokenStore'
 import { useOrderPolling } from './hooks/useOrderPolling'
+import { DeliveryPills } from './functionalComponents/DeliveryPills/DeliveryPills'
 import '../../../ui/giftcards'
 import '../shared/styles/pages.css'
 
-function Paid(props: { token: string }) {
+const NO_DELIVERIES: Delivery[] = []
+
+function Paid(props: { token: string; deliveries?: Delivery[] }) {
   const [data, setData] = useState<MyCardsResponse | null>(null)
   useEffect(() => {
-    rememberPurchaseToken(props.token)
     fetchMyCards(props.token).then(setData).catch(() => setData(null))
   }, [props.token])
   const cards = useMemo(() => data?.cards.slice(0, 3) ?? [], [data])
   const total = useMemo(() => (data ? formatMoney(data.order.totalCents, data.order.currency) : ''), [data])
   const name = data?.order.buyerName?.split(' ')[0]
   const count = data?.cards.length ?? 0
+  const deliveries = props.deliveries ?? NO_DELIVERIES
+  const channelsText = useMemo(() => {
+    const sent = deliveries.filter((d) => d.status !== 'failed').map((d) => (d.channel === 'email' ? 'tu email' : 'tu WhatsApp'))
+    return sent.length ? sent.join(' y ') : 'tu email'
+  }, [deliveries])
+  const receiptUrl = data?.order.receiptPdfUrl || ''
   return (
     <StatusScreen
       tone="success"
       icon={<CircleCheck data-slot="icon-svg" size={30} />}
       title={name ? `¡Gracias, ${name}!` : '¡Gracias!'}
-      text={data ? `Pago confirmado (${total}). Hemos enviado ${count} ${count === 1 ? 'tarjeta regalo' : 'tarjetas regalo'} a tu email y WhatsApp.` : 'Pago confirmado. Te hemos enviado las tarjetas por email y WhatsApp.'}
+      text={data ? `Pago confirmado (${total}). Hemos enviado ${count} ${count === 1 ? 'tarjeta regalo' : 'tarjetas regalo'} a ${channelsText}.` : `Pago confirmado. Te enviamos las tarjetas a ${channelsText}.`}
     >
-      <ul data-slot="sent" class="gc-sendpills" aria-label="Envíos">
-        <li data-slot="sent-email" class="gc-sendpill"><Mail data-slot="sent-email-icon" size={14} aria-hidden="true" /> Email enviado <Check data-slot="ok" size={14} aria-hidden="true" /></li>
-        <li data-slot="sent-wa" class="gc-sendpill"><MessageCircle data-slot="sent-wa-icon" size={14} aria-hidden="true" /> WhatsApp enviado <Check data-slot="ok" size={14} aria-hidden="true" /></li>
-        <li data-slot="sent-pdf" class="gc-sendpill"><FileText data-slot="sent-pdf-icon" size={14} aria-hidden="true" /> Recibo PDF <Check data-slot="ok" size={14} aria-hidden="true" /></li>
-      </ul>
+      <DeliveryPills deliveries={deliveries} receiptReady={!!receiptUrl} />
       <div data-slot="ctas" class="gc-actions">
         <Link data-slot="mine" href={`/tarjetas-regalo/t/${props.token}`} className="gc-btn gc-btn--primary">
           Ver mis tarjetas <Ticket data-slot="mine-icon" size={16} aria-hidden="true" />
         </Link>
-        <Link data-slot="pdf" href={`/tarjetas-regalo/t/${props.token}`} className="gc-btn">
-          Descargar recibo PDF <Download data-slot="pdf-icon" size={16} aria-hidden="true" />
-        </Link>
+        {receiptUrl ? (
+          <a data-slot="pdf" href={receiptUrl} className="gc-btn" target="_blank" rel="noopener noreferrer" download>
+            Descargar recibo PDF <Download data-slot="pdf-icon" size={16} aria-hidden="true" />
+          </a>
+        ) : null}
       </div>
       {cards.length ? (
         <div data-slot="vouchers" class="gc-vouchers">
@@ -108,7 +113,8 @@ export function GiftCardsOrderPage(props: { params: { sessionId: string } }) {
 
   let body
   if (cancelled || poll.status === 'failed' || poll.status === 'error') body = <Failed />
-  else if ((poll.status === 'paid' || poll.status === 'refunded' || poll.status === 'partially_refunded') && poll.purchaseToken) body = <Paid token={poll.purchaseToken} />
+  else if ((poll.status === 'paid' || poll.status === 'refunded' || poll.status === 'partially_refunded') && poll.purchaseToken)
+    body = <Paid token={poll.purchaseToken} deliveries={poll.deliveries} />
   else body = <Pending timedOut={poll.status === 'timeout'} />
 
   return (
