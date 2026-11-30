@@ -14,14 +14,19 @@ export function HeroArt(props: { product?: GiftCardProduct }) {
       peoplePerCard: p.peoplePerCard,
       menus: p.menus.map((m) => m.name),
       qrImageUrl: '',
-      qrUrl: '',
+      qrUrl: `${typeof window !== 'undefined' ? window.location.origin : 'https://www.alqueriavillacarmen.com'}/tarjetas-regalo/${p.slug}`,
       status: 'available',
       expiresAt: new Date(Date.now() + p.validityMonths * 30.5 * 864e5).toISOString().slice(0, 10),
     }
   }, [props.product])
   return (
     <div data-ui="gc-hero-art" class="gc-hero__art" aria-hidden="true">
-      {sample ? <Voucher card={sample} index={1} total={1} /> : null}
+      <span data-slot="glow" class="gc-hero__glow" />
+      {sample ? (
+        <div data-slot="ticket" class="gc-hero__ticket">
+          <Voucher card={sample} index={1} total={1} />
+        </div>
+      ) : null}
     </div>
   )
 }

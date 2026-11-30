@@ -3,7 +3,7 @@ import { Link, useLocation } from 'wouter-preact'
 import { Gift, Image as ImageIcon, Plus } from 'lucide-react'
 import { fetchProduct } from '../../../lib/giftCards/api'
 import { useGiftCart } from '../../../lib/giftCards/useCart'
-import { conditionsToItems, formatDateEs, formatMoney } from '../../../lib/giftCards/format'
+import { formatDateEs, formatMoney } from '../../../lib/giftCards/format'
 import { productJsonLd } from '../../../lib/giftCards/seo'
 import type { ProductResponse } from '../../../lib/giftCards/types'
 import { Alert, ConditionsAccordion, MenuChip, ProductCard, QuantityStepper, StatusPill, peopleLabel } from '../../../ui/giftcards'
@@ -54,7 +54,7 @@ function LandingContent(props: { slug: string }) {
   }, [product])
   usePageHead(head)
 
-  const conditions = useMemo(() => conditionsToItems(product?.conditionsMd ?? ''), [product])
+  const conditions = useMemo(() => product?.conditionsMd ?? '', [product])
   const price = useMemo(() => (product ? formatMoney(product.priceCents, product.currency, false) : ''), [product])
   const buyLabel = useMemo(() => (product ? formatMoney(product.priceCents * qty, product.currency, false) : ''), [product, qty])
   const holidayNote = useMemo(() => {
@@ -121,7 +121,7 @@ function LandingContent(props: { slug: string }) {
                 {holidayNote}
               </Alert>
             ) : null}
-            <ConditionsAccordion items={conditions} defaultOpen />
+            <ConditionsAccordion md={conditions} defaultOpen />
           </div>
         </section>
 
