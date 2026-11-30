@@ -25,6 +25,12 @@ const DICT: Dictionary = {
   'nav.menus': { es: 'Carta', en: 'Menu' },
   'nav.reserve': { es: 'Reservar', en: 'Reserve' },
   'nav.lang': { es: 'Idioma', en: 'Language' },
+  'nav.openMenu': { es: 'Abrir men\u00fa', en: 'Open menu' },
+  'nav.closeMenu': { es: 'Cerrar men\u00fa', en: 'Close menu' },
+  'nav.menuTitle': { es: 'Men\u00fa', en: 'Menu' },
+  'nav.groupFood': { es: 'La carta', en: 'Food & drinks' },
+  'nav.groupVisit': { es: 'Vis\u00edtanos', en: 'Visit us' },
+  'nav.bookTable': { es: 'Reservar mesa', en: 'Book a table' },
 
   'common.ok': { es: 'Aceptar', en: 'OK' },
   'editorial.faq': { es: 'Preguntas frecuentes', en: 'Frequently asked questions' },
