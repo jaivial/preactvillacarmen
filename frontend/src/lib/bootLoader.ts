@@ -92,6 +92,8 @@ export function startBootLoader(options: BootLoaderOptions = {}) {
   const rootId = options.rootId || 'app'
   const pathname = (window.location?.pathname || '/').toLowerCase()
   const trackAllImages = options.trackAllImages ?? false
+  // Rutas de app (tarjetas regalo): sin media crítica; no esperar a window.load para no bloquear el primer toque.
+  const skipWindowLoad = pathname.startsWith('/tarjetas-regalo') || pathname.startsWith('/gc/')
 
   const maxWaitMs = options.maxWaitMs ?? (trackAllImages ? 45000 : 15000)
   const minShowMs = options.minShowMs ?? 100
@@ -177,6 +179,8 @@ export function startBootLoader(options: BootLoaderOptions = {}) {
   const finalize = (reason: 'media' | 'load' | 'timeout') => {
     if (finished) return
     finished = true
+    // El overlay deja de capturar toques en cuanto se decide cerrarlo (antes del fade).
+    overlay.style.pointerEvents = 'none'
     console.log(`${debugPrefix} finalize`, {
       reason,
       done,
@@ -269,7 +273,7 @@ export function startBootLoader(options: BootLoaderOptions = {}) {
     const root = document.getElementById(rootId)
     if (!root) {
       console.warn(`${debugPrefix} root not found`, { rootId, windowLoaded })
-      if (windowLoaded) finalize('media')
+      if (windowLoaded || skipWindowLoad) finalize('media')
       return
     }
 
@@ -289,7 +293,7 @@ export function startBootLoader(options: BootLoaderOptions = {}) {
     })
 
     if (!media.length && total === 0) {
-      if (windowLoaded) finalize('media')
+      if (windowLoaded || skipWindowLoad) finalize('media')
       return
     }
 
@@ -300,7 +304,7 @@ export function startBootLoader(options: BootLoaderOptions = {}) {
       done = Math.min(total, done + 1)
       if (total > 0) setDesired(done / total)
       if (done >= total) {
-        if (windowLoaded) {
+        if (windowLoaded || skipWindowLoad) {
           finalize('media')
         } else if (!mediaSettledTimer) {
           console.log(`${debugPrefix} media settled, waiting for window load`, { done, total })
