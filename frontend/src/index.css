@@ -3365,7 +3365,8 @@ svg {
 }
 
 .footer-link {
-    display: inline-block;
+    display: block;
+    width: fit-content;
     color: rgba(0, 0, 0, 0.78);
     margin-bottom: 8px;
 }
