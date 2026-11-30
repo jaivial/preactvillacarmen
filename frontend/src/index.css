@@ -3365,7 +3365,8 @@ svg {
 }
 
 .footer-link {
-    display: inline-block;
+    display: block;
+    width: fit-content;
     color: rgba(0, 0, 0, 0.78);
     margin-bottom: 8px;
 }
@@ -3525,6 +3526,46 @@ svg {
     font-size: 13px;
     display: flex;
     justify-content: space-between;
+}
+
+/* Pub/Footer (Figma) — variante oscura usada en Tarjetas Regalo */
+.footer--dark {
+    background: var(--pine);
+    color: #fff;
+    border-top: 0;
+    padding: 56px 0 32px;
+}
+.footer--dark .footer-wordmark {
+    font-family: var(--font-elegant);
+    font-size: 1.6rem;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1;
+}
+.footer--dark .footer-title {
+    color: #fff;
+    font-weight: 600;
+}
+.footer--dark .footer-small,
+.footer--dark .footer-link,
+.footer--dark .footer-link:hover {
+    color: rgba(255, 255, 255, 0.92);
+}
+.footer--dark .footer-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.footer--dark .footer-bottom {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top-color: rgba(255, 255, 255, 0.85);
+    color: #fff;
+    font-size: 12px;
+}
+@media (min-width: 980px) {
+    .footer--dark .footer-grid {
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+    }
 }
 
 /* Backoffice */

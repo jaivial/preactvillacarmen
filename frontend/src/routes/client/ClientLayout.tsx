@@ -54,6 +54,7 @@ export function ClientLayout(props: { children: ComponentChildren }) {
   const isTopPage = isHome
   const isWinePage = location.startsWith('/vinos')
   const isEventosPage = location === '/eventos'
+  const isGiftCardsPage = location === '/tarjetas-regalo' || location.startsWith('/tarjetas-regalo/') || location.startsWith('/gc/')
 
   let mainClass = 'client-main'
   if (isTopPage) mainClass += ' main--topPage'
@@ -67,7 +68,7 @@ export function ClientLayout(props: { children: ComponentChildren }) {
         {!isHome && !isEventosPage ? <Breadcrumbs /> : null}
         {props.children}
       </main>
-      <ClientFooter />
+      <ClientFooter variant={isGiftCardsPage ? 'dark' : 'default'} />
       <CookieConsent />
       {activeAd && isHome ? <PublicAdPopover ad={activeAd} onClose={() => { if (!previewAdId) markAdSeen(activeAd.id); setActiveAd(null) }} /> : null}
     </div>
