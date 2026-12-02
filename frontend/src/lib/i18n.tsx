@@ -287,7 +287,7 @@ const DICT: Dictionary = {
     es: 'Si en mesas inferiores de 9 personas desean pedir dos tipos de arroces distintos, siendo uno seco y otro meloso, tendrían un suplemento de 12€ en la cuenta total, por servicio extra.',
     en: 'For tables of fewer than 9 wishing to order two different rice dishes (one dry and one creamy), there is a 12€ supplement on the total bill due to extra service.',
   },
-  'menu.price.dessertOrCoffee': { es: 'Postre o café a elegir', en: 'Dessert or coffee (choose one)' },
+  'menu.price.dessertOrCoffee': { es: 'Postre o café incluido', en: 'Dessert or coffee included' },
   'menu.price.drinkNotIncluded': { es: 'Bebida no incluida', en: 'Drinks not included' },
   'menu.dish.supplement': { es: 'Suplemento', en: 'Supplement' },
   'menu.important.title': { es: 'Información importante', en: 'Important information' },
