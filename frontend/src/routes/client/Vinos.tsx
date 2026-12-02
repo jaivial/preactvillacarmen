@@ -6,6 +6,7 @@ import { useI18n, localized } from '../../lib/i18n'
 import { apiGetJson } from '../../lib/api'
 import type { Vino, VinosResponse } from '../../lib/types'
 import { formatEuro } from './MenuShared'
+import { useFoodShowPrices } from '../../lib/useFoodShowPrices'
 import { prerenderData } from '../../lib/prerenderData'
 
 type WineType = 'TINTO' | 'BLANCO' | 'CAVA'
@@ -19,6 +20,7 @@ const WINE_TYPES: { tipo: WineType; labelKey: string }[] = [
 export function Vinos() {
   const { t, lang } = useI18n()
   const reduceMotion = useReducedMotion()
+  const showPrices = useFoodShowPrices('vinos')
   const [tipo, setTipo] = useState<WineType>('TINTO')
   const [vinosByTipo, setVinosByTipo] = useState<Record<WineType, Vino[] | null | undefined>>(() => ({
     TINTO: prerenderData().vinos?.TINTO,
@@ -212,6 +214,9 @@ export function Vinos() {
           ) : !hasContent ? (
             <div class="menuState">{t('wines.empty')}</div>
           ) : (
+            <>
+            {/* seo_heading_hierarchy_v1: one keyword h2 per wine type; wine names are h3. */}
+            <h2 class="wineTypeHeading" data-testid="vinos-type-heading">{t(`wines.heading.${tipo.toLowerCase()}`)}</h2>
             <div class="wineList">
               {vinos.map((v, idx) => {
                 const foto = fotoUrls[v.num]
@@ -240,11 +245,11 @@ export function Vinos() {
 
                       <div class="wineInfo">
                         <div class="wineMeta">{localized(v.bodega, v.bodega_english, lang)}</div>
-                        <h2 class="wineName">
+                        <h3 class="wineName">
                           {wineRoute ? (
                             <Link href={wineRoute} data-testid={`seo-wine-link-${v.num}`}>{wineName}</Link>
                           ) : wineName}
-                        </h2>
+                        </h3>
 
                         {v.denominacion_origen ? <div class="wineOrigin">{`D.O. ${localized(v.denominacion_origen, v.denominacion_origen_english, lang)}`}</div> : null}
 
@@ -256,14 +261,17 @@ export function Vinos() {
                         </div>
                       </div>
 
-                      <div class="winePriceTag" aria-label={t('menus.preview.price')}>
-                        {formatEuro(v.precio)}
-                      </div>
+                      {showPrices ? (
+                        <div class="winePriceTag" aria-label={t('menus.preview.price')}>
+                          {formatEuro(v.precio)}
+                        </div>
+                      ) : null}
                     </motion.div>
                   </article>
                 )
               })}
             </div>
+            </>
           )}
         </div>
       </section>

@@ -109,6 +109,7 @@ export type PublicMenuSection = {
   dessert_source?: string
   position: number
   annotations: string[]
+  cta?: MenuSectionCta
   dishes: PublicMenuDish[]
   title_english?: string
   display_title_english?: string
@@ -153,7 +154,21 @@ export type MenuPublicSEO = {
   seo_intro_english?: string
   seo_faq?: string
   seo_faq_english?: string
+  // Coordination id: menu_local_intent_content_v1 - local-intent block copy.
+  local_intent_title?: string
+  local_intent_title_english?: string
+  local_intent_text?: string
+  local_intent_text_english?: string
+  local_intent_conditions?: string
+  local_intent_conditions_english?: string
 }
+
+// Coordination id: cafes_page_seo_v1 - SEO of /cafes, same fields as a menu (no slug).
+export type CafesPageSEO = Omit<MenuPublicSEO, 'seo_slug'>
+
+// Coordination id: menu_section_cta_v1 - button under a menu section; href is a
+// whitelisted public path resolved by the backend.
+export type MenuSectionCta = { enabled: boolean; label: string; target: string; href: string }
 
 export type PublicMenu = MenuPublicSEO & {
   id: number
@@ -315,6 +330,10 @@ export type SeoItemRoute = {
 export type SeoItemRoutesResponse = {
   success: true
   items: SeoItemRoute[]
+  // Coordination id: seo_item_unavailable_v1
+  unavailable?: SeoItemRoute[]
+  redirects?: Record<string, string>
+  gone?: string[]
 }
 
 export type ApiError = {
@@ -525,6 +544,9 @@ export type MenuSidebarResponse = {
   cafes_web_placement?: string
   vinos_web_placement?: string
   bebidas_web_placement?: string
+  cafes_show_prices?: boolean
+  bebidas_show_prices?: boolean
+  vinos_show_prices?: boolean
 }
 
 export type ComidaItem = {
@@ -534,6 +556,8 @@ export type ComidaItem = {
   nombre: string
   precio: number
   descripcion: string
+  // Coordination id: comida_description_toggle_v1 - false hides the text (kept in the backoffice).
+  description_enabled?: boolean
   titulo?: string
   suplemento?: number
   alergenos?: string[]
@@ -605,6 +629,8 @@ export type SpecialDateSummary = {
   date: string
   is_active: boolean
   prereserva_enabled: boolean
+  /** Booked only through WhatsApp. Coordination id: special_date_whatsapp_only_v1 */
+  whatsapp_only?: boolean
   title: string
   max_per_table_enabled: boolean
   max_per_table?: number | null
@@ -619,6 +645,8 @@ export type SpecialDateSummary = {
 export type SpecialDatesResponse = {
   success: true
   special_dates: SpecialDateSummary[]
+  /** Digits of the WhatsApp the notice links to. Coordination id: special_date_whatsapp_only_v1 */
+  whatsapp_phone?: string
 }
 
 export type SpecialDateMenuPublic = {
@@ -663,6 +691,9 @@ export type SpecialDatePublic = {
   /** The handler only returns active rows, but it does send the flag. */
   is_active?: boolean
   prereserva_enabled: boolean
+  /** Coordination id: special_date_whatsapp_only_v1 */
+  whatsapp_only?: boolean
+  whatsapp_phone?: string
   max_per_table_enabled: boolean
   max_per_table?: number | null
   /** Coordination id: mobility_issues_v1 */

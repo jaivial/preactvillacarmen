@@ -1,13 +1,18 @@
 import { MapPin, Phone } from 'lucide-react'
 import { Link } from 'wouter-preact'
 import { useI18n } from '../lib/i18n'
+import { openCookieConsent } from '../lib/consent'
 import { OPENING_HOURS, RESTAURANT } from '../lib/restaurant'
 
-export function ClientFooter() {
+export type ClientFooterVariant = 'default' | 'dark'
+
+/** Pie público. `dark` = Pub/Footer de Figma (verde pino + columna Explora), usado en Tarjetas Regalo. */
+export function ClientFooter(props: { variant?: ClientFooterVariant } = {}) {
   const { t, lang } = useI18n()
+  const dark = props.variant === 'dark'
   return (
-    <footer class="footer">
-      <div class="container footer-grid">
+    <footer class={dark ? 'footer footer--dark' : 'footer'} data-ui="client-footer" data-variant={dark ? 'dark' : 'default'}>
+      <div class="container footer-grid" data-slot="grid">
         <div class="footer-col">
           <div class="footer-wordmark">Alqueria Villa Carmen</div>
           <p class="footer-small">
@@ -64,6 +69,21 @@ export function ClientFooter() {
             </a>
           </div>
         </div>
+
+        {dark ? (
+          <div class="footer-col" data-slot="explore">
+            <p class="footer-title" data-slot="explore-title">{t('footer.explore')}</p>
+            <a class="footer-link" data-slot="explore-menus" href="/#menus">
+              {t('footer.exploreMenus')}
+            </a>
+            <Link className="footer-link" data-slot="explore-gift-cards" href="/tarjetas-regalo">
+              {t('footer.giftCards')}
+            </Link>
+            <Link className="footer-link" data-slot="explore-policies" href="/booking-policies">
+              {t('footer.bookingPolicies')}
+            </Link>
+          </div>
+        ) : null}
       </div>
       <nav class="container footer-nav" aria-label={lang === 'es' ? 'Explorar Villa Carmen' : 'Explore Villa Carmen'}>
         <div class="footer-nav-group"><p class="footer-title">{lang === 'es' ? 'Descubre' : 'Discover'}</p><Link href="/arroces-y-paellas">{t('home.discovery.rice')}</Link><Link href="/menusdegrupos">{t('nav.groupMenus')}</Link><Link href="/eventos">{t('nav.weddingsEvents')}</Link></div>
@@ -73,6 +93,10 @@ export function ClientFooter() {
       </nav>
       <div class="container footer-bottom">
         <span>© {new Date().getFullYear()} Alqueria Villa Carmen</span>
+        <span class="footer-legal-links" data-testid="footer-legal-links">
+          <Link href="/politica-cookies" data-testid="footer-cookie-policy-link">{t('cookies.more')}</Link>
+          <button type="button" class="footer-cookie-settings" onClick={openCookieConsent} data-testid="footer-cookie-settings">{t('cookies.settings')}</button>
+        </span>
       </div>
     </footer>
   )

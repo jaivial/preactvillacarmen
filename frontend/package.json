@@ -24,6 +24,7 @@
     "motion": "^12.34.0",
     "preact": "^10.27.2",
     "preact-render-to-string": "^6.8.1",
+    "qrcode-generator": "^1.5.2",
     "wouter-preact": "^3.9.0"
   },
   "devDependencies": {
