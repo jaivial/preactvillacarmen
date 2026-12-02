@@ -1,7 +1,7 @@
 import { WeekendMenuIntro } from '../../components/WeekendMenuIntro'
 import { MenuSEOContent } from '../../components/MenuSEOContent'
 import { useMemo } from 'preact/hooks'
-import { menuPath } from '../../lib/routes'
+import { menuSEOInline } from '../../lib/routes'
 import type { PublicMenu } from '../../lib/types'
 import { localized, localizedArray, useI18n } from '../../lib/i18n'
 import { AllergensLegend, MenuHeroSlider, MenuPriceCard, MenuSection } from './MenuShared'
@@ -11,10 +11,8 @@ import { MenuSectionTabs } from './MenuSectionTabs'
 export function MenuCerradoConvencional(props: { menu: PublicMenu; headingLevel?: 'h1' | 'h2' }) {
   const { t, lang } = useI18n()
   const Heading = props.headingLevel || 'h1'
-  // Coordination id: menu_seo_content_v1 - on the daily menu the intro and FAQ
-  // sit below the title, like the weekend composition block. The route skips
-  // its bottom copy for this menu to avoid rendering it twice.
-  const inlineSEO = (props.headingLevel || 'h1') === 'h1' && menuPath(props.menu) === '/menu/menu-del-dia'
+  // The route skips its bottom SEO copy for these menus so it renders once.
+  const inlineSEO = (props.headingLevel || 'h1') === 'h1' && menuSEOInline(props.menu)
   const sectionData = useMemo(() => splitClosedConventionalSections(props.menu), [props.menu])
   const subtitle = useMemo(
     () => localizedArray(props.menu.menu_subtitle, props.menu.menu_subtitle_english, lang)[0] || t('menus.card.daily.subtitle'),
