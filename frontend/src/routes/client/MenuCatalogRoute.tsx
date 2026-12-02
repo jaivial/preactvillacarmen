@@ -96,5 +96,5 @@ export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
   }
 
   checkpoint('menu_catalog_menu_rendered', { menu_id: menu.id, menu_type: menu.menu_type })
-  return <><MenuTemplateFor menu={menu} /><MenuSEOContent menu={menu} /></>
+  return <><MenuTemplateFor menu={menu} />{menuPath(menu) === '/menu/menu-del-dia' ? null : <MenuSEOContent menu={menu} />}</>
 }
