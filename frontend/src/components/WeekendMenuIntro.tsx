@@ -30,6 +30,8 @@ export function WeekendMenuIntro({ menu }: { menu: PublicMenu }) {
     <section class="editorial-section">
       <h2 data-testid="weekend-local-heading">{content(menu.local_intent_title, menu.local_intent_title_english, FALLBACK.titleEs, FALLBACK.titleEn, lang)}</h2>
       <p data-testid="weekend-local-copy">{content(menu.local_intent_text, menu.local_intent_text_english, FALLBACK.textEs, FALLBACK.textEn, lang)}</p>
+      {/* Coordination id: menu_seo_content_v1 - the composition written in the SEO intro is shown here too, next to the heading. */}
+      {menu.seo_intro ? <p class="editorial-lead" data-testid="weekend-local-composition">{localized(menu.seo_intro, menu.seo_intro_english, lang)}</p> : null}
     </section>
     <section class="editorial-section">
       <p data-testid="weekend-local-conditions">{content(menu.local_intent_conditions, menu.local_intent_conditions_english, FALLBACK.conditionsEs, FALLBACK.conditionsEn, lang)}</p>
