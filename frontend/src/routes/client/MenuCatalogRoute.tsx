@@ -3,7 +3,7 @@ import { useLocation } from 'wouter-preact'
 import { useI18n } from '../../lib/i18n'
 import { fetchMenuByID, fetchMenuBySlug } from '../../lib/menuApi'
 import { initialMenu, initialMenuBySlug, setPrerenderData, prerenderData } from '../../lib/prerenderData'
-import { menuPath } from '../../lib/routes'
+import { menuPath, menuSEOInline } from '../../lib/routes'
 import { MenuTemplateFor } from './menuTemplateFor'
 import { MenuUnavailable } from './MenuUnavailable'
 import { MenuSEOContent } from '../../components/MenuSEOContent'
@@ -96,5 +96,5 @@ export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
   }
 
   checkpoint('menu_catalog_menu_rendered', { menu_id: menu.id, menu_type: menu.menu_type })
-  return <><MenuTemplateFor menu={menu} />{menuPath(menu) === '/menu/menu-del-dia' ? null : <MenuSEOContent menu={menu} />}</>
+  return <><MenuTemplateFor menu={menu} />{menuSEOInline(menu) ? null : <MenuSEOContent menu={menu} />}</>
 }

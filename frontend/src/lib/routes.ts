@@ -85,6 +85,13 @@ export function equivalentLanguagePath(pathname: string, lang: Language): string
   return localizedPath(current.path, lang)
 }
 
+// Coordination id: menu_seo_content_v1 - these menus show their SEO intro/FAQ
+// below the title instead of after the dishes.
+export function menuSEOInline(menu: { id: number; slug?: string | null; seo_slug?: string | null }): boolean {
+  const path = menuPath(menu)
+  return path === '/menu/menu-del-dia' || path === '/menu/menu-fin-de-semana'
+}
+
 export function menuPath(menu: { id: number; slug?: string | null; seo_slug?: string | null }): string {
   const seoSlug = String(menu.seo_slug || '').trim()
   if (seoSlug) return `/menu/${encodeURIComponent(seoSlug)}`
