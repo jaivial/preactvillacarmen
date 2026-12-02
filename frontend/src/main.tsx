@@ -17,6 +17,17 @@ import '@fontsource/cormorant-garamond/400.css'
 import '@fontsource/cormorant-garamond/500.css'
 
 const pathname = window.location.pathname
+
+// A tab or cached HTML from a previous deploy asks for chunks that no longer
+// exist (QA prod 2026-11-30: blank landing, landing-*.js 404). Reload once to
+// pick up the current build; the session flag prevents a reload loop.
+window.addEventListener('vite:preloadError', (event) => {
+  const key = 'vc.preloadReload'
+  if (sessionStorage.getItem(key) === pathname) return
+  sessionStorage.setItem(key, pathname)
+  event.preventDefault()
+  window.location.reload()
+})
 const { lang } = stripLanguagePrefix(pathname)
 const container = document.getElementById('app')!
 const application = (

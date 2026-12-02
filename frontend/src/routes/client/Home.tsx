@@ -40,6 +40,8 @@ const HERO_FADE_MS = 1200
 const HERO_PRE_TRANSITION_MS = 700
 
 const HOME_DISCOVERY_CARDS = [
+ { href: '/menu/menu-fin-de-semana', label: 'home.discovery.weekend', id: 'home-commercial-weekend', image: 'https://villacarmenmedia.b-cdn.net/1/pictures/menupreviewpictures/42/preview-1787245966196.webp', alt: { es: 'Menú de fin de semana de Alquería Villa Carmen', en: 'Weekend menu at Alqueria Villa Carmen' }, copy: { es: 'Comer el fin de semana en Catarroja, sin mínimo de comensales. Arroces por encargo, mínimo 2 personas.', en: 'Weekend lunch in Catarroja with no minimum party size. Rice orders for at least 2 people.' } },
+ { href: '/restaurante-albufera-catarroja', label: 'resource.albufera', id: 'home-commercial-albufera', image: 'https://villacarmenmedia.b-cdn.net/1/pictures/menupreviewpictures/1/preview-1787247695442.webp', alt: { es: 'Arroz de Villa Carmen para una comida en Catarroja', en: 'Villa Carmen rice for lunch in Catarroja' }, copy: { es: 'Combina la visita al Port de Catarroja con una comida de arroces. Estamos en Catarroja, no en el puerto.', en: 'Combine a visit to Catarroja port with a rice lunch. We are in Catarroja, not at the port.' } },
  { href: '/arroces-y-paellas', label: 'home.discovery.rice', id: 'home-commercial-rice', image: 'https://villacarmenmedia.b-cdn.net/1/pictures/menupreviewpictures/1/preview-1787247695442.webp', alt: { es: 'Arroz en paellera preparado en Alquería Villa Carmen', en: 'Rice in a paella pan at Alqueria Villa Carmen' }, copy: { es: 'Conoce nuestros arroces y las condiciones de cada propuesta.', en: 'Explore our rice dishes and the conditions of each menu.' } },
  { href: '#menus', label: 'home.discovery.menus', id: 'home-commercial-menus', image: 'https://villacarmenmedia.b-cdn.net/images/comida/16%3A9/ChatGPT%20Image%2017%20feb%202026%2C%2002_28_19%20%281%29.webp', alt: { es: 'Plato de cocina mediterránea de Alquería Villa Carmen', en: 'A Mediterranean dish at Alqueria Villa Carmen' }, copy: { es: 'Consulta la carta y los menús publicados.', en: 'Browse the published dishes and menus.' } },
  { href: '/menusdegrupos', label: 'home.discovery.groups', id: 'home-commercial-groups', image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_2.webp', alt: { es: 'Salón preparado para una comida de grupo en Villa Carmen', en: 'A room prepared for a group meal at Villa Carmen' }, copy: { es: 'Compara propuestas, precios y mínimos para tu grupo.', en: 'Compare menus, prices and minimum party sizes.' } },
@@ -835,7 +837,8 @@ export function Home() {
         if (!cancelled) setHomeMenus(menus)
       })
       .catch(() => {
-        if (!cancelled) setHomeMenus(null)
+        // Googlebot cannot fetch /api/ (robots.txt): keep prerendered data on failure (legal_page_prerender_fallback_v1).
+        if (!cancelled) setHomeMenus((prev) => prev ?? null)
       })
     return () => {
       cancelled = true
@@ -853,7 +856,9 @@ export function Home() {
       .filter((menu) => menu.active)
       .map((menu) => {
         const previewImage = resolveMenuPreviewImage(menu)
-        const subtitle = resolveMenuSubtitle(menu, lang)
+        const subtitle = buildPublicMenuHref(menu) === '/menu/menu-fin-de-semana'
+          ? (lang === 'es' ? 'Sábado, domingo y festivos. Sin mínimo de comensales; arroces por encargo, mínimo 2 personas.' : 'Saturday, Sunday and holidays. No minimum party size; rice orders for at least 2 people.')
+          : resolveMenuSubtitle(menu, lang)
         const isSpecial = normalizeMenuType(menu.menu_type) === MENU_TYPE_SPECIAL
         const isGroupMenu = isGroupMenuType(menu.menu_type)
 
@@ -904,6 +909,8 @@ export function Home() {
             <div class="subTitle">{t('home.hero.tagline')}</div>
             <h1 class="title" data-testid="home-restaurant-heading">
               {t('home.hero.title')}
+              {/* seo_heading_hierarchy_v1: separator so the h1 does not read "CarmenRestaurante". */}
+              <span class="sr-only">: </span>
               <span class="heroIntent">{t('home.hero.intent')}</span>
             </h1>
           </div>
@@ -925,13 +932,13 @@ export function Home() {
       <section class="vkit__titleSection" id="landing">
         <div class="container">
           <div class="subTitle">{t('home.intro.kicker')}</div>
-          <h2 class="title">{t('home.intro.title')}</h2>
+          <p class="title">{t('home.intro.title')}</p>
           <p class="description">{t('home.intro.description')}</p>
         </div>
       </section>
 
       <nav class="container vc-discovery" aria-label={t('home.discovery.title')} data-testid="home-commercial-navigation">
-        <h2>{t('home.discovery.title')}</h2>
+        <p class="vc-discovery-title">{t('home.discovery.title')}</p>
         <div class="vc-discovery-links">{HOME_DISCOVERY_CARDS.map((card) => <DiscoveryCard key={card.href} href={card.href} title={t(card.label)} description={card.copy[lang]} image={card.image} imageAlt={card.alt[lang]} action={t('home.discovery.explore')} testId={card.id} imageSrcSet={'imageSrcSet' in card ? card.imageSrcSet : undefined} imageFallbackSrcSet={'imageFallbackSrcSet' in card ? card.imageFallbackSrcSet : undefined} imageSizes={'imageSizes' in card ? card.imageSizes : undefined} />)}</div>
         <div class="vc-discovery-actions"><Link href="/contacto" className="btn" data-testid="home-commercial-contact">{t('home.discovery.contact')}</Link><Link href="/reservas" className="btn primary" data-testid="home-commercial-booking">{t('home.discovery.booking')}</Link></div>
       </nav>
@@ -1001,7 +1008,7 @@ export function Home() {
 
       <section class="vc-cta">
         <div class="container vc-cta-inner">
-          <h2 class="vc-cta-title">{t('home.cta.title')}</h2>
+          <p class="vc-cta-title">{t('home.cta.title')}</p>
           <p class="vc-cta-body">{t('home.cta.body')}</p>
           <Link href="/reservas" className="btn primary">
             {t('nav.reserve')}

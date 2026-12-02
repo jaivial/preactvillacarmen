@@ -20,6 +20,30 @@
       data-domains="alqueriavillacarmen.com,www.alqueriavillacarmen.com"
       data-testid="umami-analytics-script"
     ></script>
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-0B9N606V7M"
+      data-testid="google-analytics-gtag-loader"
+    ></script>
+    <script data-testid="google-analytics-gtag-config">
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      // Coordination id: cookie_consent_v1 - Consent Mode v2: denied until the banner grants it.
+      var vcConsent = 'denied';
+      try {
+        if (localStorage.getItem('vc_cookie_consent') === 'granted') vcConsent = 'granted';
+      } catch (e) {}
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: vcConsent,
+      });
+      gtag('js', new Date());
+      gtag('config', 'G-0B9N606V7M');
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"

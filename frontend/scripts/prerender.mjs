@@ -32,12 +32,17 @@ const [sidebarResponse, homeResponse, groupResponse, postresResponse, cafesRespo
 // per active wine. The endpoint is optional: an older backend simply means no
 // item pages, never a broken build.
 const itemRoutesResponse = await getJson('/api/seo/item-routes').catch(() => ({ items: [] }))
+// Coordination id: cafes_page_seo_v1 - optional too: no endpoint keeps the defaults.
+const cafesSeo = (await getJson('/api/public/cafes-seo').catch(() => ({}))).seo || {}
 const sidebar = {
   menus: sidebarResponse.menus || [], visible_sections: sidebarResponse.visible_sections || [],
   cafe_page_active: Boolean(sidebarResponse.cafe_page_active), bebidas_page_active: Boolean(sidebarResponse.bebidas_page_active),
   postres_page_active: Boolean(sidebarResponse.postres_page_active), vinos_page_active: sidebarResponse.vinos_page_active !== false,
   postres_web_placement: sidebarResponse.postres_web_placement || 'inside_menus', cafes_web_placement: sidebarResponse.cafes_web_placement || 'inside_menus',
   vinos_web_placement: sidebarResponse.vinos_web_placement || 'inside_menus', bebidas_web_placement: sidebarResponse.bebidas_web_placement || 'inside_menus',
+  // Coordination id: foodtype_show_prices_v1
+  cafes_show_prices: sidebarResponse.cafes_show_prices !== false, bebidas_show_prices: sidebarResponse.bebidas_show_prices !== false,
+  vinos_show_prices: sidebarResponse.vinos_show_prices !== false,
 }
 const menus = {}
 await Promise.all(sidebar.menus.map(async (item) => {
@@ -56,9 +61,15 @@ const cafes = cafesResponse.items || []
 const bebidas = bebidasResponse.items || []
 const vinos = { TINTO: tintoResponse.vinos || [] }
 const itemRoutes = (itemRoutesResponse.items || []).filter((item) => item && item.active !== false)
+// Coordination id: seo_item_unavailable_v1 - a dish or wine switched off less
+// than 60 days ago keeps its page (200, "not available right now"); older ones
+// redirect to their menu and the ones without a menu answer 410.
+const unavailableItemRoutes = (itemRoutesResponse.unavailable || []).filter(Boolean).map((item) => ({ ...item, active: false }))
+const pageItemRoutes = [...itemRoutes, ...unavailableItemRoutes]
+const unavailableItemPaths = new Set(unavailableItemRoutes.flatMap((item) => [item.path, `/en${item.path}`]))
 const legalPages = Object.fromEntries(legalResponses.map((page) => [page.slug, page]))
 
-const redirects = { '/index.php': '/', '/reservas.php': '/reservas', '/avisolegal.html': '/avisolegal', '/protecciondatos.html': '/protecciondatos', '/booking_policies.php': '/booking-policies', '/reservas-especiales-politica.html': '/reservas-especiales-politica', '/menudegrupos': '/menusdegrupos', '/menudegrupos.php': '/menusdegrupos', '/menusdegrupos.php': '/menusdegrupos' }
+const redirects = { ...(itemRoutesResponse.redirects || {}), '/index.php': '/', '/reservas.php': '/reservas', '/avisolegal.html': '/avisolegal', '/protecciondatos.html': '/protecciondatos', '/booking_policies.php': '/booking-policies', '/reservas-especiales-politica.html': '/reservas-especiales-politica', '/menudegrupos': '/menusdegrupos', '/menudegrupos.php': '/menusdegrupos', '/menusdegrupos.php': '/menusdegrupos' }
 const conventionalMenus = Object.values(menus).filter((menu) => menu.menu_type === 1 && menu.active)
 const legacyMenus = {
   DIA: conventionalMenus.find((menu) => String(menu.legacy_source_table || '').toUpperCase() === 'DIA') || conventionalMenus.find((menu) => menu.slug === 'menu-del-dia-41'),
@@ -90,7 +101,7 @@ for (const [source, menu] of Object.entries({ ...legacyMenus, ...seasonalLegacyM
 if (sidebar.postres_page_active) redirects['/confpostres.php'] = '/postres'
 else retiredLegacyPaths.push('/confpostres.php')
 const withEnglish = Object.fromEntries(Object.entries(redirects).flatMap(([from, to]) => [[from, to], [`/en${from}`, `/en${to === '/' ? '' : to}`]]))
-const baseData = { menus, sidebar, redirects: withEnglish, itemRoutes }
+const baseData = { menus, sidebar, redirects: withEnglish, itemRoutes: pageItemRoutes, cafesSeo }
 const foodActive = { '/postres': sidebar.postres_page_active, '/vinos': sidebar.vinos_page_active, '/cafes': sidebar.cafe_page_active, '/bebidas': sidebar.bebidas_page_active }
 const routes = ssr.PUBLIC_ROUTES.filter((route) => foodActive[route.path] !== false)
 const editorialPaths = routes.filter((route) => route.prerender).flatMap((route) => route.localized ? [route.path, `/en${route.path === '/' ? '' : route.path}`] : [route.path])
@@ -99,7 +110,7 @@ const menuPaths = Object.values(menus).flatMap((menu) => {
   return [path, `/en${path}`]
 })
 // Coordination id: seo_item_routes_v1 - one page per dish and per wine.
-const itemPaths = itemRoutes.flatMap((item) => [item.path, `/en${item.path}`])
+const itemPaths = pageItemRoutes.flatMap((item) => [item.path, `/en${item.path}`])
 const paths = [...new Set([...editorialPaths, ...menuPaths, ...itemPaths])]
 const barePath = (path) => path === '/en' ? '/' : path.startsWith('/en/') ? path.slice(3) : path
 
@@ -126,6 +137,7 @@ const editorialFiles = new Map([
   ['/cafes', 'src/routes/client/Cafes.tsx'],
   ['/bebidas', 'src/routes/client/Bebidas.tsx'],
   ['/vinos', 'src/routes/client/Vinos.tsx'],
+  ['/politica-cookies', 'src/routes/client/PoliticaCookies.tsx'],
 ])
 const dateOnly = (value) => String(value || '').slice(0, 10)
 const validDate = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(dateOnly(value)) ? dateOnly(value) : '')
@@ -134,7 +146,7 @@ const validDate = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(dateOnly(value)) ? date
 // manda; git solo pisa cuando aporta una fecha mas reciente.
 const editorialDates = new Map([
   ...Object.entries(EDITORIAL_LASTMOD).map(([route, date]) => [route, validDate(date)]),
-  ...[...editorialFiles].map(([route, file]) => [route, validDate(gitDate(file))]).filter(([, date]) => date),
+  ...[...editorialFiles].map(([route, file]) => [route, [validDate(EDITORIAL_LASTMOD[route]), validDate(gitDate(file))].filter(Boolean).sort().at(-1)]).filter(([, date]) => date),
 ])
 // Ultimo recurso para que ninguna URL del sitemap se quede sin fecha: la
 // revision mas reciente del sitio.
@@ -197,6 +209,13 @@ const notFoundHtml = htmlFor('/404', notFound, notFoundHead, notFoundData)
 await writeFile(join(dist, '404.html'), notFoundHtml)
 await writeFile(join(dist, 'gone.html'), notFoundHtml)
 
+// Coordination id: gift_cards_seo_routes_v1 - shell for the gift card routes.
+// The backend fills the marker with the SEO head (title, canonical, og:*,
+// JSON-LD) of the catalogue, each active product or the private noindex flows.
+const giftShellData = { ...baseData, menus: {} }
+const giftShellHtml = htmlFor('/tarjetas-regalo', ssr.renderPublicShell('/tarjetas-regalo', giftShellData), '<!--gift-cards-head-->', giftShellData)
+await writeFile(join(dist, 'gift-shell.html'), giftShellHtml)
+
 // Dynamic/private pages still need correct metadata before hydration. Keep
 // their shell at the root; the backend serves it only for manifest app paths.
 const appPaths = routes.flatMap((route) => route.localized ? [route.path, `/en${route.path === '/' ? '' : route.path}`] : [route.path])
@@ -221,7 +240,8 @@ for (const path of dynamicPaths) {
 const indexablePaths = paths.filter((path) => !ssr.PUBLIC_ROUTES.some((route) => !route.indexable && (path === route.path || path === `/en${route.path}`)))
 // Only pages actually rendered in this build plus the public booking start page.
 // Inactive dishes and private/token-driven flows must never leak into llms.txt.
-const markdownPaths = [...new Set([...paths, ...ssr.publicMarkdownPaths().filter((path) => barePath(path) === '/reservas')])]
+// Unavailable dishes keep their page but stay out of the sitemap and llms.txt.
+const markdownPaths = [...new Set([...paths.filter((path) => !unavailableItemPaths.has(path)), ...ssr.publicMarkdownPaths().filter((path) => barePath(path) === '/reservas')])]
 const absolute = (value) => `${ssr.SITE_ORIGIN}${value}`
 // Coordination id: seo_item_routes_v1 - the Markdown and the sitemap of a
 // dish or a wine use its own title, description and canonical.
@@ -252,7 +272,16 @@ await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"
 const aiCrawlers = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'meta-externalagent']
 // Nada de esto es contenido: ni la API, ni las descargas, ni las URLs con
 // parametros (los enlaces de reserva van con token y no deben indexarse).
-const privatePaths = ['Disallow: /backoffice', 'Disallow: /downloads/', 'Disallow: /api/', 'Disallow: /*?']
+const privatePaths = [
+  // Public catalog API (GET /api/gift-cards, /api/gift-cards/{slug}) stays crawlable so
+  // Googlebot can render the gift card pages; private gift card APIs remain blocked.
+  'Allow: /api/gift-cards',
+  'Disallow: /api/gift-cards/t/', 'Disallow: /api/gift-cards/orders/', 'Disallow: /api/gift-cards/qr/',
+  'Disallow: /api/gift-cards/checkout', 'Disallow: /api/gift-cards/recover', 'Disallow: /api/gift-cards/availability',
+  'Disallow: /backoffice', 'Disallow: /downloads/', 'Disallow: /api/', 'Disallow: /*?',
+  // Coordination id: gift_cards_seo_routes_v1 - private gift card flows.
+  'Disallow: /tarjetas-regalo/checkout', 'Disallow: /tarjetas-regalo/pedido/', 'Disallow: /tarjetas-regalo/t/', 'Disallow: /gc/v/',
+]
 const robots = [
   'User-agent: *', 'Allow: /', ...privatePaths, '',
   ...aiCrawlers.flatMap((agent) => [`User-agent: ${agent}`, 'Allow: /', ...privatePaths, '']),
@@ -261,5 +290,6 @@ const robots = [
   '',
 ].join('\n')
 await writeFile(join(dist, 'robots.txt'), robots)
-await writeFile(join(dist, 'seo-routes.json'), JSON.stringify({ lastModified: Object.fromEntries(geoEntries.map((entry) => [entry.path, entry.lastModified])), markdownPaths: Object.fromEntries(geoEntries.map((entry) => [entry.path, markdownPath(entry.path)])), redirects: withEnglish, gonePaths: [...new Set([...ssr.GONE_PATHS, ...retiredLegacyPaths])].flatMap((path) => [path, `/en${path}`]), menuPaths: Object.fromEntries(Object.values(menus).map((menu) => [menu.id, ssr.menuPath(menu)])), groupMenuPaths: Object.fromEntries(groupMenus.filter((menu) => menus[String(menu.id)]).map((menu) => [menu.id, ssr.menuPath(menu)])), appPaths }, null, 2))
-console.log(`[prerender] rendered ${paths.length} pages, ${Object.keys(menus).length} menus, ${indexablePaths.length} sitemap URLs and ${geoEntries.length} Markdown alternatives`)
+await writeFile(join(dist, 'seo-routes.json'), JSON.stringify({ lastModified: Object.fromEntries(geoEntries.map((entry) => [entry.path, entry.lastModified])), markdownPaths: Object.fromEntries(geoEntries.map((entry) => [entry.path, markdownPath(entry.path)])), redirects: withEnglish, gonePaths: [...new Set([...ssr.GONE_PATHS, ...retiredLegacyPaths, ...(itemRoutesResponse.gone || [])])].flatMap((path) => [path, `/en${path}`]), menuPaths: Object.fromEntries(Object.values(menus).map((menu) => [menu.id, ssr.menuPath(menu)])), groupMenuPaths: Object.fromEntries(groupMenus.filter((menu) => menus[String(menu.id)]).map((menu) => [menu.id, ssr.menuPath(menu)])), appPaths }, null, 2))
+console.log(`[prerender] seo_item_unavailable_v1 unavailable=${unavailableItemRoutes.length} redirected=${Object.keys(itemRoutesResponse.redirects || {}).length} gone=${(itemRoutesResponse.gone || []).length}`)
+console.log(`[prerender] rendered ${paths.length} pages, ${Object.keys(menus).length} menus, ${indexableGeoEntries.length} sitemap URLs and ${geoEntries.length} Markdown alternatives`)

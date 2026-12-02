@@ -1,6 +1,7 @@
 import type {
   Dish,
   MenuResponse,
+  MenuSectionCta,
   MenuVisibility,
   PublicMenu,
   PublicMenuDish,
@@ -220,6 +221,7 @@ function normalizePublicMenuSection(value: unknown): PublicMenuSection | null {
     kind: toText(record.kind) || 'custom',
     position: Math.max(0, Math.trunc(toNumber(record.position, 0))),
     annotations: toStringArray(record.annotations),
+    cta: normalizeMenuSectionCta(record.cta),
     dishes,
     title_english: toText(record.title_english) || undefined,
     display_title_english: toText(record.display_title_english) || undefined,
@@ -227,6 +229,14 @@ function normalizePublicMenuSection(value: unknown): PublicMenuSection | null {
     tab_label_english: toText(record.tab_label_english) || undefined,
     annotations_english: toStringArray(record.annotations_english),
   }
+}
+
+// Coordination id: menu_section_cta_v1 - only enabled buttons with a site path.
+function normalizeMenuSectionCta(value: unknown): MenuSectionCta | undefined {
+  const record = toRecord(value)
+  const href = toText(record.href)
+  if (record.enabled !== true || !href.startsWith('/')) return undefined
+  return { enabled: true, label: toText(record.label), target: toText(record.target), href }
 }
 
 function normalizePublicMenuSettings(value: unknown): PublicMenuSettings {
@@ -289,6 +299,12 @@ export function normalizePublicMenu(value: unknown): PublicMenu {
     seo_intro_english: toText(record.seo_intro_english) || undefined,
     seo_faq: toText(record.seo_faq) || undefined,
     seo_faq_english: toText(record.seo_faq_english) || undefined,
+    local_intent_title: toText(record.local_intent_title) || undefined,
+    local_intent_title_english: toText(record.local_intent_title_english) || undefined,
+    local_intent_text: toText(record.local_intent_text) || undefined,
+    local_intent_text_english: toText(record.local_intent_text_english) || undefined,
+    local_intent_conditions: toText(record.local_intent_conditions) || undefined,
+    local_intent_conditions_english: toText(record.local_intent_conditions_english) || undefined,
     menu_title: title,
     menu_type: inferPublicMenuType(record),
     price: toText(record.price),

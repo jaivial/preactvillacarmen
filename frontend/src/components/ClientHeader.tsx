@@ -1,10 +1,10 @@
 import { Link, useLocation } from 'wouter-preact'
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
 import { useSetAtom } from 'jotai'
 import { useI18n } from '../lib/i18n'
 import { cdnUrl } from '../lib/cdn'
-import { bebidasPageActiveAtom, cafePageActiveAtom, postresPageActiveAtom, vinosPageActiveAtom } from '../lib/config'
+import { bebidasPageActiveAtom, cafePageActiveAtom, postresPageActiveAtom, vinosPageActiveAtom, foodShowPricesAtom } from '../lib/config'
 import { MenuPickWidget } from './MenuPickWidget'
 import { buildPublicMenuHref, isGroupMenuType, isNonGroupMenuType } from '../lib/publicMenus'
 import {
@@ -15,19 +15,13 @@ import {
 } from '../lib/menuTypeCodes'
 import { fetchMenuSidebar } from '../lib/menuApi'
 import { prerenderData } from '../lib/prerenderData'
-import { equivalentLanguagePath } from '../lib/routes'
 import { prefetchRoute } from '../lib/prefetch'
 import type { PublicVisibleSection, SidebarMenu } from '../lib/types'
 import type { MenuSidebarData } from '../lib/menuApi'
+import { fetchCatalog } from '../lib/giftCards/api'
+import { HeaderSidebarNav, SIDEBAR_ID } from './clientHeader/HeaderSidebarNav'
+import type { NavItem } from './clientHeader/HeaderSidebarNav'
 
-type NavItem = {
-  href: string
-  labelKey?: string
-  label?: string
-  // Coordination id: special_menu_completo_v1 - diagonal "COMPLETO" ribbon on
-  // the burger item of a full special menu.
-  completo?: boolean
-}
 
 /**
  * Food-type pages whose public navigation entry is driven by the backoffice
@@ -46,8 +40,6 @@ const FOOD_PAGE_NAV: { kind: FoodPageKind; href: string; labelKey: string }[] = 
   { kind: 'postres', href: '/postres', labelKey: 'nav.desserts' },
 ]
 
-const MOBILE_EDITORIAL_HREFS = new Set(['/', '/eventos', '/arroces-y-paellas', '/bodas', '/comuniones', '/bautizos', '/eventos-empresa', '/guia-arroces-valencianos', '/checklist-celebraciones'])
-
 const DEFAULT_FOOD_PAGES: Record<FoodPageKind, FoodPageVisibility> = {
   vinos: { active: true, placement: 'inside_menus' },
   cafes: { active: true, placement: 'inside_menus' },
@@ -61,7 +53,6 @@ export function ClientHeader() {
   const [menusOpen, setMenusOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
-  const navRef = useRef<HTMLElement>(null)
   const { lang, t } = useI18n()
   const [sidebarMenus, setSidebarMenus] = useState<SidebarMenu[] | null>(() => prerenderData().sidebar?.menus || null)
   // Coordination id: menu_section_public_placement_v1
@@ -80,8 +71,10 @@ export function ClientHeader() {
   })
   const setBebidasActive = useSetAtom(bebidasPageActiveAtom)
   const setCafeActive = useSetAtom(cafePageActiveAtom)
+  const setFoodShowPrices = useSetAtom(foodShowPricesAtom)
   const setVinosActive = useSetAtom(vinosPageActiveAtom)
   const setPostresActive = useSetAtom(postresPageActiveAtom)
+  const [giftCardsReady, setGiftCardsReady] = useState(false)
 
   const isHome = location === '/'
   const isEventosPage = location === '/eventos'
@@ -97,27 +90,23 @@ export function ClientHeader() {
   }, [mobileOpen])
 
   useEffect(() => {
-    if (!mobileOpen) {
-      const nav = navRef.current
-      const active = document.activeElement
-      if (nav && active && nav.contains(active)) {
-        menuButtonRef.current?.focus({ preventScroll: true })
-      }
-    }
-  }, [mobileOpen])
-
-  useEffect(() => {
-    if (!mobileOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [mobileOpen])
-
-  useEffect(() => {
     setMobileOpen(false)
   }, [location])
+
+  // Enlace «Regalos» solo si el restaurante tiene Stripe activo (contrato: stripeReady) y ≥1 tarjeta publicada.
+  useEffect(() => {
+    let cancelled = false
+    fetchCatalog()
+      .then((res) => {
+        if (!cancelled) setGiftCardsReady(Boolean(res.stripeReady && res.products.length > 0))
+      })
+      .catch(() => {
+        if (!cancelled) setGiftCardsReady(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // Fetch sidebar menus on mount (lightweight payload).
   useEffect(() => {
@@ -136,6 +125,7 @@ export function ClientHeader() {
         }
         setFoodPages(pages)
         setCafeActive(data.cafe_page_active)
+        setFoodShowPrices({ cafes: data.cafes_show_prices, bebidas: data.bebidas_show_prices, vinos: data.vinos_show_prices })
         setBebidasActive(data.bebidas_page_active)
         setVinosActive(pages.vinos.active)
         setPostresActive(pages.postres.active)
@@ -157,12 +147,6 @@ export function ClientHeader() {
       cancelled = true
     }
   }, [])
-
-  useEffect(() => {
-    const cls = 'vc-overflow-hidden'
-    document.body.classList.toggle(cls, mobileOpen)
-    return () => document.body.classList.remove(cls)
-  }, [mobileOpen])
 
   useEffect(() => {
     let raf = 0
@@ -210,9 +194,10 @@ export function ClientHeader() {
       { href: '/arroces-y-paellas', labelKey: 'home.discovery.rice' },
       { href: '/reservas', labelKey: 'nav.reservations' },
       // /regala ocultado del menú (nav.gift) — página sigue accesible por URL.
+      ...(giftCardsReady ? [{ href: '/tarjetas-regalo', labelKey: 'nav.giftCards' }] : []),
       { href: '/contacto', labelKey: 'nav.contact' },
     ]
-  }, [])
+  }, [giftCardsReady])
 
   // Food-type pages reach the nav through their own visibility settings below,
   // so menu sections of the same kind are dropped here to avoid duplicates.
@@ -321,133 +306,22 @@ export function ClientHeader() {
     if (mobileOpen) setMenusOpen(isMenuSectionActive)
   }, [isMenuSectionActive, mobileOpen])
 
+  const closeSidebar = useCallback(() => setMobileOpen(false), [])
+  const toggleMenus = useCallback(() => setMenusOpen((v) => !v), [])
+
   const mobileNav = (
-    <nav
-      ref={navRef}
-      class={mobileOpen ? 'navMenuBurger open' : 'navMenuBurger'}
-      inert={!mobileOpen}
-    >
-      <div class="navMenuBurger__backdrop" onClick={() => setMobileOpen(false)} />
-      <div class="container navMenuBurger__panel" onClick={(e) => e.stopPropagation()}>
-        <ul class="navMenuBurger__links" aria-label="Principal">
-          {items.map((item) => {
-            if (!MOBILE_EDITORIAL_HREFS.has(item.href)) return null
-            const isActive = item.href === '/' ? location === '/' : location.startsWith(item.href)
-            return (
-              <li>
-                <Link
-                  href={item.href}
-                  className={isActive ? 'navBurgerLink active' : 'navBurgerLink'}
-                  onClick={() => setMobileOpen(false)}
-                  onMouseEnter={() => prefetchRoute(item.href)}
-                  onFocus={() => prefetchRoute(item.href)}
-                >
-                  {item.label || t(item.labelKey || '')}
-                </Link>
-              </li>
-            )
-          })}
-
-          <li class="navBurgerAccordion">
-            <button
-              type="button"
-              class={isMenuSectionActive ? 'navBurgerLink navBurgerAccordionBtn active' : 'navBurgerLink navBurgerAccordionBtn'}
-              aria-expanded={menusOpen}
-              aria-controls="nav-burger-menus"
-              onClick={() => setMenusOpen((v) => !v)}
-            >
-              <span>{t('nav.menusSection')}</span>
-              <span class={menusOpen ? 'navBurgerChevron open' : 'navBurgerChevron'} aria-hidden="true" />
-            </button>
-
-            <div
-              id="nav-burger-menus"
-              class="navBurgerAccordionPanel"
-              hidden={!menusOpen}
-              role="group"
-              aria-label={t('nav.menusSection')}
-            >
-              <ul class="navBurgerSubLinks" aria-label={t('nav.menusSection')}>
-                {effectiveMenuItems.map((item) => {
-                  const isActive = location.startsWith(item.href.split('#')[0])
-                  const label = item.label || t(item.labelKey || '')
-                  return (
-                    <li key={item.href} data-testid={`client-header-menu-sublink-item-${item.href}`}>
-                      <Link
-                        href={item.href}
-                        className={isActive ? 'navBurgerLink navBurgerSubLink active' : 'navBurgerLink navBurgerSubLink'}
-                        onClick={() => setMobileOpen(false)}
-                      >
-                        {label}
-                        {/* Coordination id: special_menu_completo_v1 - badge
-                            inline, right after the link text. */}
-                        {item.completo ? (
-                          <span class="vc-ribbon-completo vc-ribbon-completo--nav" data-testid={`client-header-menu-sublink-completo-ribbon-${item.href}`}>
-                            COMPLETO
-                          </span>
-                        ) : null}
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          </li>
-
-          {independentSectionItems.map((item) => {
-            const isActive = location.startsWith(item.href.split('#')[0])
-            return (
-              <li key={item.href} data-testid={`client-header-independent-section-item-${item.href}`}>
-                <Link
-                  href={item.href}
-                  className={isActive ? 'navBurgerLink active' : 'navBurgerLink'}
-                  onClick={() => setMobileOpen(false)}
-                  data-testid={`client-header-independent-section-link-${item.href}`}
-                  data-coordination-id="foodtype-page-visibility-v1"
-                >
-                  {item.label || t(item.labelKey || '')}
-                  {/* Coordination id: special_menu_completo_v1 - badge inline,
-                      right after the link text. */}
-                  {item.completo ? (
-                    <span class="vc-ribbon-completo vc-ribbon-completo--nav" data-testid={`client-header-independent-section-completo-ribbon-${item.href}`}>
-                      COMPLETO
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
-            )
-          })}
-
-          {items.map((item) => {
-            if (MOBILE_EDITORIAL_HREFS.has(item.href)) return null
-            const isActive = location.startsWith(item.href)
-            return (
-              <li>
-                <Link
-                  href={item.href}
-                  className={isActive ? 'navBurgerLink active' : 'navBurgerLink'}
-                  onClick={() => setMobileOpen(false)}
-                  onMouseEnter={() => prefetchRoute(item.href)}
-                  onFocus={() => prefetchRoute(item.href)}
-                >
-                  {item.label || t(item.labelKey || '')}
-                </Link>
-              </li>
-            )
-          })}
-
-        </ul>
-
-        <div class="navMenuBurger__bottom">
-          <span class="navMenuBurger__langLabel">{t('nav.lang')}</span>
-          <div class="navMenuBurger__lang">
-            <a href={equivalentLanguagePath(location, 'es')} class={lang === 'es' ? 'langBtn active' : 'langBtn'} data-testid="client-header-language-es" onClick={() => setMobileOpen(false)}>ES</a>
-            <span class="langSep"/>
-            <a href={equivalentLanguagePath(location, 'en')} class={lang === 'en' ? 'langBtn active' : 'langBtn'} data-testid="client-header-language-en" onClick={() => setMobileOpen(false)}>EN</a>
-          </div>
-        </div>
-      </div>
-    </nav>
+    <HeaderSidebarNav
+      open={mobileOpen}
+      onClose={closeSidebar}
+      location={location}
+      items={items}
+      menuItems={effectiveMenuItems}
+      independentItems={independentSectionItems}
+      menusOpen={menusOpen}
+      onToggleMenus={toggleMenus}
+      isMenuSectionActive={isMenuSectionActive}
+      returnFocusRef={menuButtonRef}
+    />
   )
 
   return (
@@ -463,8 +337,10 @@ export function ClientHeader() {
             ]
               .filter(Boolean)
               .join(' ')}
-            aria-label="Menu"
+            aria-label={t('nav.openMenu')}
             aria-expanded={mobileOpen}
+            aria-controls={SIDEBAR_ID}
+            data-testid="client-header-menu-burger"
             disabled={!eventosHeaderUnlocked}
             tabIndex={eventosHeaderUnlocked ? 0 : -1}
             onClick={() => {
@@ -472,9 +348,9 @@ export function ClientHeader() {
               setMobileOpen((v) => !v)
             }}
           >
-            <i />
-            <i />
-            <i />
+            <i data-slot="burger-line-top" />
+            <i data-slot="burger-line-middle" />
+            <i data-slot="burger-line-bottom" />
           </button>
 
           <div class="header__logo">
@@ -497,6 +373,11 @@ export function ClientHeader() {
                 <a href={isHome ? '#menus' : lang === 'en' ? '/en#menus' : '/#menus'} class="link link--center">
                   {t('nav.menus')}
                 </a>
+                {giftCardsReady ? (
+                  <Link href="/tarjetas-regalo" className="link link--center" data-ui="header-gift-cards-link">
+                    {t('nav.giftCards')}
+                  </Link>
+                ) : null}
                 <Link href="/reservas" className="link link--center reservaBttn" onMouseEnter={() => prefetchRoute('/reservas')}>
                   {t('nav.reserve')}
                 </Link>

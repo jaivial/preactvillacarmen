@@ -1,3 +1,4 @@
+import { WeekendMenuIntro } from '../../components/WeekendMenuIntro'
 import { useMemo } from 'preact/hooks'
 import type { PublicMenu } from '../../lib/types'
 import { localized, localizedArray, useI18n } from '../../lib/i18n'
@@ -38,11 +39,17 @@ export function MenuCerradoConvencional(props: { menu: PublicMenu; headingLevel?
         </div>
       </section>
 
+      {(props.headingLevel || 'h1') === 'h1' ? <WeekendMenuIntro menu={props.menu} /> : null}
+
       <MenuHeroSlider images={props.menu.slider_images} hidden={props.menu.slider_mode === 'hidden'} />
 
       <section class="menuBody">
         <div class="container">
           <div class="menuMain">
+            {/* seo_heading_hierarchy_v1: one keyword h2 ("Platos del menú ..."); sections are h3. */}
+            {(props.headingLevel || 'h1') === 'h1' ? (
+              <h2 class="menuSectionTitle" data-testid="menu-dishes-heading">{`${t('menu.dishes.heading.menu')}: ${localized(props.menu.menu_title, props.menu.menu_title_english, lang)}`}</h2>
+            ) : null}
             <MenuSectionTabs
               enabled={props.menu.show_section_tabs}
               ariaLabel={localized(props.menu.menu_title, props.menu.menu_title_english, lang)}
@@ -61,6 +68,7 @@ export function MenuCerradoConvencional(props: { menu: PublicMenu; headingLevel?
                       annotations={localizedArray(sectionData.starterAnnotations, sectionData.starterAnnotationsEnglish, lang)}
                       pickCategory="entrantes"
                       showImage={props.menu.show_dish_images}
+                      cta={sectionData.startersCta}
                     />
                   ),
                 },
@@ -76,6 +84,7 @@ export function MenuCerradoConvencional(props: { menu: PublicMenu; headingLevel?
                       annotations={localizedArray(sectionData.mainsAnnotations, sectionData.mainsAnnotationsEnglish, lang)}
                       pickCategory="principales"
                       showImage={props.menu.show_dish_images}
+                      cta={sectionData.mainsCta}
                     />
                   ),
                 },
@@ -93,6 +102,7 @@ export function MenuCerradoConvencional(props: { menu: PublicMenu; headingLevel?
                         annotations={localizedArray(sectionData.riceAnnotations, sectionData.riceAnnotationsEnglish, lang)}
                         pickCategory="arroces"
                         showImage={props.menu.show_dish_images}
+                        cta={sectionData.riceCta}
                         notes={[
                           t('menu.rice.note1'),
                           t('menu.rice.note2'),
@@ -114,6 +124,7 @@ export function MenuCerradoConvencional(props: { menu: PublicMenu; headingLevel?
                       dishes={section.dishes}
                       annotations={localizedArray(section.annotations, section.annotations_english, lang)}
                       showImage={props.menu.show_dish_images}
+                      cta={section.cta}
                     />
                   ),
                 })),
