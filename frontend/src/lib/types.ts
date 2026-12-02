@@ -154,6 +154,13 @@ export type MenuPublicSEO = {
   seo_intro_english?: string
   seo_faq?: string
   seo_faq_english?: string
+  // Coordination id: menu_local_intent_content_v1 - local-intent block copy.
+  local_intent_title?: string
+  local_intent_title_english?: string
+  local_intent_text?: string
+  local_intent_text_english?: string
+  local_intent_conditions?: string
+  local_intent_conditions_english?: string
 }
 
 // Coordination id: cafes_page_seo_v1 - SEO of /cafes, same fields as a menu (no slug).
