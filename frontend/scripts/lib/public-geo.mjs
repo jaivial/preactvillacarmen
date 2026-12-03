@@ -96,11 +96,14 @@ export function markdownDocument(entry) {
   return `---\ntitle: "${entry.title.replace(/"/g, '\\"')}"\nlang: ${entry.lang}\ncanonical: ${entry.canonical}\nalternate_${alternateLanguage}: ${entry.alternate}\n${lastmod}robots: noindex, follow\n---\n\n> ${entry.lang === 'es' ? 'Representación Markdown; la versión canónica es la página HTML enlazada arriba.' : 'Markdown representation; the linked HTML page above is the canonical version.'}\n\n${body}\n`
 }
 
-export function llmsFiles(entries, { origin = DEFAULT_ORIGIN } = {}) {
-  const byPath = new Map(entries.map((entry) => [entry.path, entry]))
-  const preferred = ['/', '/arroces-y-paellas', '/menusdegrupos', '/eventos', '/bodas', '/comuniones', '/bautizos', '/eventos-empresa', '/guia-arroces-valencianos', '/checklist-celebraciones', '/restaurante-albufera-catarroja', '/contacto', '/reservas', '/avisolegal', '/protecciondatos']
+// Coordination id: seo_item_persistent_pages_v1 - archived = dish/wine pages
+// that are not in the carta today: listed apart, never as current dishes.
+export function llmsFiles(entries, { origin = DEFAULT_ORIGIN, archived = new Set() } = {}) {
+  const current = entries.filter((entry) => !archived.has(entry.path))
+  const byPath = new Map(current.map((entry) => [entry.path, entry]))
+  const preferred = ['/', '/arroces-y-paellas', '/menusdegrupos', '/eventos', '/bodas', '/comuniones', '/bautizos', '/cumpleanos', '/eventos-empresa', '/guia-arroces-valencianos', '/checklist-celebraciones', '/restaurante-albufera-catarroja', '/contacto', '/reservas', '/avisolegal', '/protecciondatos']
   const list = (lang) => {
-    const paths = [...preferred.map((path) => lang === 'en' ? `/en${path === '/' ? '' : path}` : path), ...entries.filter((entry) => entry.lang === lang).map((entry) => entry.path)]
+    const paths = [...preferred.map((path) => lang === 'en' ? `/en${path === '/' ? '' : path}` : path), ...current.filter((entry) => entry.lang === lang).map((entry) => entry.path)]
     return [...new Set(paths)].map((path) => byPath.get(path)).filter(Boolean)
   }
   const header = (lang) => lang === 'es'
@@ -112,6 +115,12 @@ export function llmsFiles(entries, { origin = DEFAULT_ORIGIN } = {}) {
     `- Markdown: ${entry.markdown}`,
     `- ${entry.description}`,
   ])
-  const summary = [header('es'), '## Contenido en español', ...lines('es'), header('en'), '## English content', ...lines('en')].join('\n\n') + '\n'
+  const archive = (lang) => entries.filter((entry) => archived.has(entry.path) && entry.lang === lang).map((entry) => `- [${entry.title}](${entry.markdown})`)
+  const archiveSection = (lang) => archive(lang).length
+    ? [lang === 'es'
+      ? '## Archivo: platos y vinos que hoy no están en la carta\n\nPáginas permanentes de platos de temporada. No se sirven hoy; consulta los menús actuales.'
+      : '## Archive: dishes and wines not on today’s menu\n\nPermanent pages of seasonal dishes. They are not served today; check the current menus.', archive(lang).join('\n')]
+    : []
+  const summary = [header('es'), '## Contenido en español', ...lines('es'), ...archiveSection('es'), header('en'), '## English content', ...lines('en'), ...archiveSection('en')].join('\n\n') + '\n'
   return { summary }
 }

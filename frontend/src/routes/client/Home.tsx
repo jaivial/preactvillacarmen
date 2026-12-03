@@ -934,6 +934,13 @@ export function Home() {
           <div class="subTitle">{t('home.intro.kicker')}</div>
           <p class="title">{t('home.intro.title')}</p>
           <p class="description">{t('home.intro.description')}</p>
+          <p class="description homeLocal" data-testid="home-local-intent">
+            {t('home.local.before')}
+            <Link href="/arroces-y-paellas" data-testid="home-local-rice-link">{t('home.local.rice')}</Link>
+            {t('home.local.middle')}
+            <Link href="/restaurante-albufera-catarroja" data-testid="home-local-albufera-link">{t('home.local.albufera')}</Link>
+            {t('home.local.after')}
+          </p>
         </div>
       </section>
 
