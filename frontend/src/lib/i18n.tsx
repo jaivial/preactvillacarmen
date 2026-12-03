@@ -92,6 +92,12 @@ const DICT: Dictionary = {
     es: 'Restaurante en Catarroja, Valencia, con cocina mediterr\u00e1nea, arroces, men\u00fas y espacios para celebraciones. Ven a comer entre jardines o consulta nuestros men\u00fas para compartir en grupo.',
     en: 'A restaurant in Catarroja, Valencia, serving Mediterranean cuisine, rice dishes and menus, with spaces for celebrations. Dine among the gardens or explore our menus for sharing with a group.',
   },
+  // Coordination id: home_local_links_v1 - descriptive internal links (seo-fase-2-revision p.4).
+  'home.local.before': { es: '¿Buscas dónde comer en Catarroja? Somos una ', en: 'Looking for lunch in Catarroja? We are a ' },
+  'home.local.rice': { es: 'arrocería en Catarroja', en: 'rice restaurant in Catarroja' },
+  'home.local.middle': { es: ' con paella valenciana por encargo y arroces secos y melosos, cerca del puerto de Catarroja: un ', en: ' with Valencian paella made to order and dry and creamy rice, near Catarroja port: a ' },
+  'home.local.albufera': { es: 'restaurante junto a la Albufera', en: 'restaurant by l’Albufera' },
+  'home.local.after': { es: ' para comer después de un paseo en barca.', en: ' for lunch after a boat trip.' },
   'home.discovery.explore': { es: 'Descubrir', en: 'Explore' },
   'home.discovery.weekend': { es: 'Comer el fin de semana', en: 'Weekend lunch' },
   'home.discovery.title': { es: 'Elige c\u00f3mo disfrutar de Villa Carmen', en: 'Choose your Villa Carmen experience' },
@@ -102,6 +108,8 @@ const DICT: Dictionary = {
   'home.discovery.wedding': { es: 'Bodas', en: 'Weddings' },
   'home.discovery.communion': { es: 'Comuniones', en: 'Communions' },
   'home.discovery.baptism': { es: 'Bautizos', en: 'Christenings' },
+  // Coordination id: birthday_landing_v1
+  'home.discovery.birthday': { es: 'Cumpleaños', en: 'Birthdays' },
   'home.discovery.business': { es: 'Eventos de empresa', en: 'Company events' },
   'events.hub.title': { es: 'Una celebración, un espacio para cada momento', en: 'A space for every celebration' },
   'events.hub.body': { es: 'Explora cada tipo de celebración y cuéntanos fecha, número de invitados y qué ambiente buscas. Confirmaremos contigo el salón, montaje y propuesta.', en: 'Explore each celebration and tell us your date, guest count and preferred atmosphere. We will confirm the room, layout and proposal with you.' },
@@ -346,9 +354,13 @@ const DICT: Dictionary = {
   'item.seeWines': { es: 'Ver la carta de vinos', en: 'See the wine list' },
   'item.book': { es: 'Reservar mesa', en: 'Book a table' },
   'item.notFound': { es: 'Este plato no está disponible', en: 'This dish is not available' },
-  // Coordination id: seo_item_unavailable_v1
-  'item.unavailable.dish': { es: 'Este plato no está disponible ahora mismo. Consulta el menú para ver lo que servimos hoy.', en: 'This dish is not available right now. Check the menu to see what we are serving today.' },
-  'item.unavailable.wine': { es: 'Este vino no está disponible ahora mismo. Consulta la carta de vinos para ver las referencias actuales.', en: 'This wine is not available right now. Check the wine list for the current selection.' },
+  // Coordination id: seo_item_persistent_pages_v1 - the page stays: the dish
+  // is just out of the current carta (seasonal rotation).
+  'item.unavailable.dish': { es: 'Este plato forma parte de nuestro recetario y ahora mismo no está en la carta: la cocina rota los platos según la temporada. Consulta el menú para ver lo que servimos hoy.', en: 'This dish is part of our recipe book and is not on the current menu: the kitchen rotates dishes with the season. Check the menu to see what we are serving today.' },
+  'item.unavailable.wine': { es: 'Este vino ahora mismo no está en la carta. Consulta la carta de vinos para ver las referencias actuales.', en: 'This wine is not on the current list. Check the wine list for the current selection.' },
+  'item.related.dish': { es: 'Otros platos de nuestra carta', en: 'More dishes from our menu' },
+  'item.related.wine': { es: 'Otros vinos de nuestra carta', en: 'More wines from our list' },
+  'item.seeTodayMenu': { es: 'Ver la carta de hoy', en: 'See today’s menu' },
   'menu.postres.subtitle': { es: 'Dulces de temporada y clásicos.', en: 'Seasonal sweets and classics.' },
   'menu.wines.subtitle': { es: 'Una selección para acompañar el arroz.', en: 'A selection to pair with rice.' },
   'menu.cafes.subtitle': { es: 'Café, infusiones y chocolates.', en: 'Coffee, teas, and hot chocolate.' },

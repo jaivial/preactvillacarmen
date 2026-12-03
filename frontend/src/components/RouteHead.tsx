@@ -65,8 +65,10 @@ export function catalogItemRoutes(routes?: SeoItemRoute[]): ItemRouteEntry[] {
       path,
       name,
       description: {
-        es: metaDescription(route.seo_description || (description.es ? `${name.es}: ${description.es}` : `${name.es}, ${context.es} de Alquería Villa Carmen, Catarroja.`)),
-        en: metaDescription(description.en ? `${name.en}: ${description.en}` : `${name.en}, ${context.en} at Alqueria Villa Carmen, Catarroja.`),
+        // Coordination id: seo_item_persistent_pages_v1 - a description that
+        // only repeats the name is not one: fall back to name + its menu.
+        es: metaDescription(route.seo_description || (description.es && description.es.trim() !== name.es.trim() ? `${name.es}: ${description.es}` : `${name.es}, ${context.es} de Alquería Villa Carmen, Catarroja.`)),
+        en: metaDescription(description.en && description.en.trim() !== name.en.trim() ? `${name.en}: ${description.en}` : `${name.en}, ${context.en} at Alqueria Villa Carmen, Catarroja.`),
       },
       title: {
         es: route.seo_title || `${name.es} | Alquería Villa Carmen`,

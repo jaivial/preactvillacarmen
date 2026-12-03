@@ -3,6 +3,7 @@ import { localizedPath, routeMetadata, SITE_ORIGIN, SOCIAL_IMAGE, stripLanguageP
 import { OPENING_HOURS, RESTAURANT } from './restaurant'
 import { resourceContent } from './resourceContent'
 import { celebrationContent } from './celebrationContent'
+import { riceContent } from './editorialContent'
 import { menuSEOContent } from './menuSeoContent'
 import { prerenderData } from './prerenderData'
 
@@ -17,6 +18,7 @@ const editorialNames: Record<string, Record<Lang, string>> = {
   '/comuniones': { es: 'Comuniones en Catarroja', en: 'Communions in Catarroja' },
   '/bautizos': { es: 'Bautizos en Catarroja', en: 'Christenings in Catarroja' },
   '/eventos-empresa': { es: 'Eventos de empresa', en: 'Company events' },
+  '/cumpleanos': { es: 'Cumpleaños en Catarroja', en: 'Birthdays in Catarroja' },
   '/menusdegrupos': { es: 'Menús de grupos', en: 'Group menus' },
   '/arroces-y-paellas': { es: 'Arroces y paellas', en: 'Rice and paellas' },
   '/restaurante-albufera-catarroja': { es: 'Cerca de l’Albufera', en: 'Near l’Albufera' },
@@ -35,7 +37,7 @@ export function breadcrumbItems(pathname: string, lang: Lang, menus: MenuRouteEn
     crumbs.push({ name: item.name[lang], path })
     return crumbs
   }
-  if (['/bodas', '/comuniones', '/bautizos', '/eventos-empresa'].includes(path)) crumbs.push({ name: editorialNames['/eventos'][lang], path: '/eventos' })
+  if (['/bodas', '/comuniones', '/bautizos', '/eventos-empresa', '/cumpleanos'].includes(path)) crumbs.push({ name: editorialNames['/eventos'][lang], path: '/eventos' })
   const menuId = path.match(/^\/menu\/(\d+)/)?.[1]
   const menu = menus.find((entry) => entry.path === path) || (menuId ? menus.find((entry) => entry.id === Number(menuId)) : undefined)
   if (menu) crumbs.push({ name: editorialNames['/menusdegrupos'][lang], path: '/menusdegrupos' })
@@ -101,7 +103,8 @@ export function structuredData(pathname: string, menus: MenuRouteEntry[] = [], i
   })
   // Coordination id: celebration_faq_schema_v1 - visible FAQ on celebration pages feeds FAQPage.
   // Coordination id: cafes_page_seo_v1 - the /cafes FAQ comes from its backoffice SEO.
-  const pageFaq = path === '/cafes' ? menuSEOContent(prerenderData().cafesSeo || {}, lang).faq : []
+  // Coordination id: rice_faq_schema_v1 - /arroces-y-paellas shows a FAQ too.
+  const pageFaq = path === '/cafes' ? menuSEOContent(prerenderData().cafesSeo || {}, lang).faq : path === '/arroces-y-paellas' ? riceContent[lang].faq : []
   const faq = menu?.faq?.[lang] || resourceContent[path]?.[lang].faq || celebrationContent[path]?.[lang].faq || pageFaq
   if (faq.length) graph.push({
     '@type': 'FAQPage', '@id': `${canonical}#faq`,

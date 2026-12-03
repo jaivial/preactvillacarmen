@@ -22,6 +22,8 @@ export const riceContent: Record<Lang, EditorialContent> = {
       { question: '¿Qué arroces puedo pedir?', answer: 'La lista de esta página procede del menú de fin de semana cuando está activo y elimina platos repetidos. También enlazamos el menú del día y el Menú Arrocero si están activos; abre cada menú para consultar su propuesta completa y actualizada.' },
       { question: '¿Los arroces se sirven para una persona o para compartir?', answer: 'Para encargar arroz el mínimo es de dos personas. El menú de fin de semana no exige un mínimo de comensales para reservar; los menús de grupos son a partir de seis. Revisa además las condiciones de elección de arroces de cada menú.' },
       { question: '¿Cómo reservo una comida con arroces?', answer: 'Puedes consultar disponibilidad en Reservas o escribirnos desde Contacto. Para grupos, revisa primero las condiciones del menú y la antelación necesaria para elegir los arroces.' },
+      { question: '¿Dónde comer arroz en Catarroja?', answer: 'En Alquería Villa Carmen, una arrocería en Catarroja junto a Albal, cerca del Port de Catarroja y l’Albufera. Abrimos de jueves a domingo a mediodía; en Contacto tienes la ruta para llegar desde Valencia.' },
+      { question: '¿Hay que encargar la paella valenciana?', answer: 'Sí. La paella valenciana y la paella valenciana de la Albufera se preparan por encargo y el mínimo para encargar arroz es de dos personas. Indícalo al reservar.' },
     ],
   },
   en: {
@@ -44,6 +46,8 @@ export const riceContent: Record<Lang, EditorialContent> = {
       { question: 'Which rice dishes can I order?', answer: 'The list on this page comes from the weekend menu when active, with duplicate dishes removed. We also link to the set lunch and Rice menus when active; open each menu for its complete, up-to-date selection.' },
       { question: 'Are rice dishes for one person or for sharing?', answer: 'Rice orders are for at least two people. The weekend menu has no minimum party size for a booking; group menus start at six people. Check each menu for additional rice-selection conditions.' },
       { question: 'How do I book a meal with rice?', answer: 'Check availability under Bookings or contact us directly. For groups, first review the menu conditions and the notice required to choose your rice dishes.' },
+      { question: 'Where can I eat rice in Catarroja?', answer: 'At Alqueria Villa Carmen, a rice restaurant in Catarroja next to Albal, near Catarroja port and l’Albufera. We open Thursday to Sunday for lunch; the Contact page has directions from Valencia.' },
+      { question: 'Do I need to order Valencian paella in advance?', answer: 'Yes. Valencian paella and Albufera-style Valencian paella are made to order, and rice orders are for at least two people. Mention it when you book.' },
     ],
   },
 }
