@@ -97,7 +97,7 @@ const RelatedItems = (props: { route: SeoItemRoute; kind: ItemKind }) => {
       <ul class="itemRelatedList" data-testid="seo-item-related-list">
         {related.map((item) => (
           <li class="itemRelatedEntry" key={item.path} data-testid={`seo-item-related-${item.slug}`}>
-            <Link href={lang === 'en' ? `/en${item.path}` : item.path} data-testid={`seo-item-related-link-${item.slug}`}>
+            <Link href={item.path} data-testid={`seo-item-related-link-${item.slug}`}>
               {firstLine(lang === 'es' ? item.name : item.name_en || item.name)}
             </Link>
           </li>

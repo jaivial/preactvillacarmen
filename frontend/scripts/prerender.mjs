@@ -176,7 +176,7 @@ const fallbackDate = validDate(gitDate('src/lib/routes.ts'))
   || Object.values(EDITORIAL_LASTMOD).map(validDate).filter(Boolean).sort().at(-1)
   || ''
 const newest = (...dates) => dates.map(dateOnly).filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value)).sort().at(-1) || fallbackDate
-const itemRoutesByPath = new Map(itemRoutes.map((item) => [item.path, item]))
+const itemRoutesByPath = new Map(pageItemRoutes.map((item) => [item.path, item]))
 const lastModified = ({ bare, menu, legalPage }) => newest(
   editorialDates.get(bare),
   // Coordination id: seo_item_routes_v1 - the date of the dish or the wine.
@@ -261,13 +261,14 @@ for (const path of dynamicPaths) {
 }
 const indexablePaths = paths.filter((path) => !ssr.PUBLIC_ROUTES.some((route) => !route.indexable && (path === route.path || path === `/en${route.path}`)))
 // Only pages actually rendered in this build plus the public booking start page.
-// Inactive dishes and private/token-driven flows must never leak into llms.txt.
-// Unavailable dishes keep their page but stay out of the sitemap and llms.txt.
-const markdownPaths = [...new Set([...paths.filter((path) => !unavailableItemPaths.has(path)), ...ssr.publicMarkdownPaths().filter((path) => barePath(path) === '/reservas')])]
+// Coordination id: seo_item_persistent_pages_v1 - a dish or wine out of the
+// carta keeps a permanent, indexable page: it stays in the sitemap with its
+// Markdown alternate, but never in llms.txt (it is not served today).
+const markdownPaths = [...new Set([...paths, ...ssr.publicMarkdownPaths().filter((path) => barePath(path) === '/reservas')])]
 const absolute = (value) => `${ssr.SITE_ORIGIN}${value}`
 // Coordination id: seo_item_routes_v1 - the Markdown and the sitemap of a
 // dish or a wine use its own title, description and canonical.
-const itemEntries = ssr.catalogItemRoutes(itemRoutes)
+const itemEntries = ssr.catalogItemRoutes(pageItemRoutes)
 const geoEntries = geoManifest({
   paths: markdownPaths, pages: Object.fromEntries(renderedBodies), menus, legalPages, items: itemEntries,
   ssr: { ...ssr, barePath, legalSlugs }, lastModified,
@@ -279,7 +280,7 @@ for (const entry of geoEntries) {
   await mkdir(dirname(output), { recursive: true })
   await writeFile(output, markdownDocument(entry))
 }
-const llms = llmsFiles(geoEntries)
+const llms = llmsFiles(geoEntries, { archived: unavailableItemPaths })
 await writeFile(join(dist, 'llms.txt'), llms.summary)
 const urlEntries = indexableGeoEntries.map((entry) => {
   const es = barePath(entry.path)

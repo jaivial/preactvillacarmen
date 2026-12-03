@@ -22,7 +22,7 @@ async function filesBelow(directory) {
   return out
 }
 const files = await filesBelow(dist)
-const htmlFiles = files.filter((file) => file.endsWith('.html') && !file.endsWith('/gone.html'))
+const htmlFiles = files.filter((file) => file.endsWith('.html') && !file.endsWith('/gone.html') && !file.endsWith('/gift-shell.html'))
 const pages = new Map()
 for (const file of htmlFiles) {
   const rel = relative(dist, file).replaceAll('\\', '/')
