@@ -62,6 +62,8 @@ function ClientApp() {
         <Route path="/comuniones" component={CelebrationLanding} />
         <Route path="/bautizos" component={CelebrationLanding} />
         <Route path="/eventos-empresa" component={CelebrationLanding} />
+        {/* Coordination id: birthday_landing_v1 */}
+        <Route path="/cumpleanos" component={CelebrationLanding} />
 
         <Route path="/menu/:menuId/:menuSlug" component={MenuCatalogRoute} />
         <Route path="/menu/:menuId" component={MenuCatalogRoute} />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useMemo, useState } from 'preact/hooks'
 import { Link } from 'wouter-preact'
 import { useI18n } from '../../lib/i18n'
 import { apiGetJson } from '../../lib/api'
@@ -34,7 +34,10 @@ const useItemRoute = (kind: ItemKind, slug: string | undefined) => {
         const live = (response.items || []).find(same)
         const unavailable = (response.unavailable || []).find(same)
         const match = live || (unavailable ? { ...unavailable, active: false } : undefined)
-        if (match) setRoute(match)
+        // Coordination id: seo_item_persistent_pages_v1 - an unavailable item
+        // keeps the menu link the build resolved (today's menu when its own
+        // menu is no longer published).
+        if (match) setRoute((prev) => (match.active === false && prev?.menu_path ? { ...match, menu_path: prev.menu_path } : match))
       })
       .catch(() => undefined)
     return () => { cancelled = true }
@@ -66,6 +69,41 @@ const ItemDetails = (props: { route: SeoItemRoute }) => {
         </div>
       ))}
     </dl>
+  )
+}
+
+// Coordination id: seo_item_persistent_pages_v1 - related dishes or wines that
+// are in the carta today: same section first, then same menu, then the rest.
+const RELATED_LIMIT = 6
+// A dish name can list its variants on the following lines.
+const firstLine = (value: string) => value.split(/\r?\n/)[0].replace(/[:\s-]+$/, '').trim()
+
+const RelatedItems = (props: { route: SeoItemRoute; kind: ItemKind }) => {
+  const { t, lang } = useI18n()
+  const { route, kind } = props
+  const related = useMemo(() => {
+    const score = (item: SeoItemRoute) => (item.section && item.section === route.section ? 2 : 0) + (item.menu_title && item.menu_title === route.menu_title ? 1 : 0)
+    return (prerenderData().itemRoutes || [])
+      .filter((item) => item.entity_type === kind && item.active !== false && item.slug !== route.slug)
+      .map((item, index) => ({ item, index, rank: score(item) }))
+      .sort((a, b) => b.rank - a.rank || a.index - b.index)
+      .slice(0, RELATED_LIMIT)
+      .map(({ item }) => item)
+  }, [route.slug, route.section, route.menu_title, kind])
+  if (!related.length) return null
+  return (
+    <nav class="itemRelated" aria-label={t(kind === 'wine' ? 'item.related.wine' : 'item.related.dish')} data-testid="seo-item-related" data-coordination-id="seo_item_persistent_pages_v1">
+      <h2 class="itemRelatedTitle" data-testid="seo-item-related-title">{t(kind === 'wine' ? 'item.related.wine' : 'item.related.dish')}</h2>
+      <ul class="itemRelatedList" data-testid="seo-item-related-list">
+        {related.map((item) => (
+          <li class="itemRelatedEntry" key={item.path} data-testid={`seo-item-related-${item.slug}`}>
+            <Link href={lang === 'en' ? `/en${item.path}` : item.path} data-testid={`seo-item-related-link-${item.slug}`}>
+              {firstLine(lang === 'es' ? item.name : item.name_en || item.name)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
 
@@ -121,15 +159,19 @@ const ItemPage = (props: { kind: ItemKind; slug?: string }) => {
               ? (lang === 'es'
                 ? `${name} es de nuestra carta de vinos de Alquería Villa Carmen, restaurante mediterráneo en Catarroja (Valencia). Puedes ver la carta completa o reservar mesa.`
                 : `${name} is from the wine list of Alqueria Villa Carmen, a Mediterranean restaurant in Catarroja (Valencia). You can see the full wine list or book a table.`)
-              : (lang === 'es'
-                ? `${name} forma parte de nuestra carta en Alquería Villa Carmen, restaurante mediterráneo en Catarroja (Valencia). Consulta el ${route.menu_title || 'menú'} completo y reserva tu mesa.`
-                : `${name} is on our menu at Alqueria Villa Carmen, a Mediterranean restaurant in Catarroja (Valencia). Check the full ${route.menu_title || 'menu'} and book your table.`)}
+              : route.active === false
+                ? (lang === 'es'
+                  ? `${name} es uno de los platos de temporada de Alquería Villa Carmen, restaurante de arroces y cocina mediterránea en Catarroja (Valencia). Consulta la carta de hoy y reserva tu mesa.`
+                  : `${name} is one of the seasonal dishes of Alqueria Villa Carmen, a rice and Mediterranean restaurant in Catarroja (Valencia). Check today’s menu and book your table.`)
+                : (lang === 'es'
+                  ? `${name} forma parte de nuestra carta en Alquería Villa Carmen, restaurante mediterráneo en Catarroja (Valencia). Consulta el ${route.menu_title || 'menú'} completo y reserva tu mesa.`
+                  : `${name} is on our menu at Alqueria Villa Carmen, a Mediterranean restaurant in Catarroja (Valencia). Check the full ${route.menu_title || 'menu'} and book your table.`)}
           </p>
           <ItemDetails route={route} />
           <div class="itemActions">
             {route.menu_path ? (
               <Link class="btn btnPrimary" href={route.menu_path} data-testid="seo-item-menu-link">
-                {t('item.seeMenu')}
+                {t(route.active === false && props.kind === 'dish' ? 'item.seeTodayMenu' : 'item.seeMenu')}
               </Link>
             ) : null}
             {props.kind === 'wine' ? (
@@ -141,6 +183,7 @@ const ItemPage = (props: { kind: ItemKind; slug?: string }) => {
               {t('item.book')}
             </Link>
           </div>
+          <RelatedItems route={route} kind={props.kind} />
         </div>
       </section>
     </div>

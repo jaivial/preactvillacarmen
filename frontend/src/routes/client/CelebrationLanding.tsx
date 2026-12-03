@@ -21,7 +21,9 @@ export function CelebrationLanding() {
           ? "baptism" // Coordination id: event_inquiry_type_baptism (public_event_inquiry.go)
         : location === "/eventos-empresa"
           ? "company"
-          : "";
+          : location === "/cumpleanos"
+            ? "birthday" // Coordination id: birthday_landing_v1
+            : "";
   return (
     <EditorialLanding content={content} id={`celebration-${location.slice(1)}`}>
       {gallery ? (

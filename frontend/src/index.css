@@ -6788,6 +6788,54 @@ button.publicAdAction { background: #24342b; color: #fff; border: 0; cursor: poi
     margin-bottom: 34px;
 }
 
+/* Coordination id: home_local_links_v1 */
+.menuLocalLinks {
+    margin: 0 auto 40px;
+}
+
+.menuLocalLinksText {
+    margin: 0;
+    color: rgba(0, 0, 0, .72);
+}
+
+.menuLocalLinksText a,
+.homeLocal a {
+    color: var(--green);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Coordination id: seo_item_persistent_pages_v1 - related dishes/wines. */
+.itemRelated {
+    margin: 0 0 40px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(0, 0, 0, .1);
+}
+
+.itemRelatedTitle {
+    margin: 0 0 12px;
+    font-size: 1.15rem;
+}
+
+.itemRelatedList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.itemRelatedEntry a {
+    color: var(--green);
+    text-decoration: none;
+}
+
+.itemRelatedEntry a:hover,
+.itemRelatedEntry a:focus-visible {
+    text-decoration: underline;
+}
+
 .dishItemLink {
     display: inline-block;
     color: var(--green);

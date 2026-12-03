@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { useLocation } from 'wouter-preact'
+import { Link, useLocation } from 'wouter-preact'
 import { useI18n } from '../../lib/i18n'
 import { fetchMenuByID, fetchMenuBySlug } from '../../lib/menuApi'
 import { initialMenu, initialMenuBySlug, setPrerenderData, prerenderData } from '../../lib/prerenderData'
@@ -23,6 +23,24 @@ function checkpoint(name: string, detail?: Record<string, unknown>) {
   } else {
     console.log(`[checkpoint] ${name}`)
   }
+}
+
+// Coordination id: home_local_links_v1 - every menu page links the two local
+// landing pages with descriptive anchors (seo-fase-2-revision p.4).
+function MenuLocalLinks() {
+  const { lang } = useI18n()
+  const es = lang === 'es'
+  return (
+    <nav class="container menuLocalLinks" aria-label={es ? 'Más sobre Villa Carmen' : 'More about Villa Carmen'} data-testid="menu-local-links">
+      <p class="menuLocalLinksText" data-testid="menu-local-links-text">
+        {es ? 'Villa Carmen es una ' : 'Villa Carmen is a '}
+        <Link href="/arroces-y-paellas" data-testid="menu-local-rice-link">{es ? 'arrocería en Catarroja' : 'rice restaurant in Catarroja'}</Link>
+        {es ? ' y un ' : ' and a '}
+        <Link href="/restaurante-albufera-catarroja" data-testid="menu-local-albufera-link">{es ? 'restaurante junto a la Albufera' : 'restaurant by l’Albufera'}</Link>
+        {es ? ', cerca del puerto de Catarroja.' : ', near Catarroja port.'}
+      </p>
+    </nav>
+  )
 }
 
 export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
@@ -96,5 +114,5 @@ export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
   }
 
   checkpoint('menu_catalog_menu_rendered', { menu_id: menu.id, menu_type: menu.menu_type })
-  return <><MenuTemplateFor menu={menu} />{menuSEOInline(menu) ? null : <MenuSEOContent menu={menu} />}</>
+  return <><MenuTemplateFor menu={menu} />{menuSEOInline(menu) ? null : <MenuSEOContent menu={menu} />}<MenuLocalLinks /></>
 }

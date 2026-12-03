@@ -9,7 +9,7 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
       intro: 'Vuestra boda en Catarroja, cerca de Valencia, se construye con vuestro ritmo, vuestros invitados y vuestro estilo. En Villa Carmen ponemos los salones, los jardines, la cocina mediterránea y un equipo que os acompaña desde la primera propuesta.',
       image: 'https://villacarmenmedia.b-cdn.net/images/eventos/bodas/16%3A9/boda16-9_2.webp',
       imageAlt: 'Celebración de boda en los espacios de Alquería Villa Carmen',
-      links: [{ href: '/contacto', label: 'Cómo llegar y pedir información' }, { href: '/checklist-celebraciones', label: 'Checklist para tu celebración' }],
+      links: [{ href: '/contacto', label: 'Cómo llegar y pedir información' }, { href: '/menusdegrupos', label: 'Menús de grupos con precio por persona' }, { href: '/checklist-celebraciones', label: 'Checklist para tu celebración' }],
       sections: [
         { heading: 'Ceremonia, cóctel y banquete en un mismo entorno', body: 'Podemos plantear la celebración entre jardines y salones según la fecha, el número de invitados y el ambiente que busquéis. La distribución definitiva se acuerda con el equipo para que cada momento tenga su espacio.' },
         { heading: 'Una propuesta gastronómica para compartir', body: 'La cocina mediterránea y los arroces forman parte de la identidad de la casa. Revisad los menús publicados y contadnos vuestras preferencias; el equipo os orientará sobre platos, bebidas, suplementos y alérgenos.' },
@@ -26,7 +26,7 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
       kicker: 'Celebrations at Alqueria Villa Carmen', title: 'Weddings in Catarroja',
       intro: 'Your wedding in Catarroja, near Valencia, should follow your pace, your guests and your style. Villa Carmen offers rooms, gardens, Mediterranean cuisine and a team to guide you from the first proposal.',
       image: 'https://villacarmenmedia.b-cdn.net/images/eventos/bodas/16%3A9/boda16-9_2.webp', imageAlt: 'Wedding celebration at Alqueria Villa Carmen',
-      links: [{ href: '/contacto', label: 'Directions and enquiries' }, { href: '/checklist-celebraciones', label: 'Celebration checklist' }],
+      links: [{ href: '/contacto', label: 'Directions and enquiries' }, { href: '/menusdegrupos', label: 'Group menus with price per person' }, { href: '/checklist-celebraciones', label: 'Celebration checklist' }],
       sections: [
         { heading: 'Ceremony, drinks reception and wedding breakfast', body: 'We can plan your celebration across gardens and rooms according to the date, guest count and atmosphere you want. The final layout is agreed with our team so each moment has its own space.' },
         { heading: 'Food made for sharing', body: 'Mediterranean cooking and rice dishes are part of our identity. Browse the published menus and tell us your preferences; we will advise on dishes, drinks, supplements and allergens.' },
@@ -45,7 +45,7 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
       kicker: 'Una comida para disfrutar en familia', title: 'Restaurante para comuniones en Catarroja',
       intro: 'Celebrad la comunión en Catarroja, cerca de Valencia, con una comida pensada para juntar a familia y amigos. Os ayudamos a elegir espacio y menú para que mayores y pequeños disfrutéis del día con tranquilidad.',
       image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_2.webp', imageAlt: 'Salón para una celebración familiar en Alquería Villa Carmen',
-      links: [{ href: '/contacto', label: 'Cómo llegar y pedir información' }, { href: '/checklist-celebraciones', label: 'Checklist para tu celebración' }],
+      links: [{ href: '/contacto', label: 'Cómo llegar y pedir información' }, { href: '/menusdegrupos', label: 'Menús de grupos con precio por persona' }, { href: '/checklist-celebraciones', label: 'Checklist para tu celebración' }],
       sections: [
         { heading: 'El espacio se adapta a vuestra celebración', body: 'La alquería cuenta con salones y jardines. Según la fecha, el número de asistentes y el tipo de comida, propondremos la ubicación y el montaje adecuados, sin dar por supuesta una capacidad única.' },
         { heading: 'Menús para compartir sin complicaciones', body: 'Los menús de grupos publicados sirven como referencia, no como menú confirmado de comunión. Pide la propuesta aplicable a tu fecha, con precio, platos, bebidas, adultos, niños y condiciones; el equipo resolverá las consultas sobre alérgenos antes de confirmar.' },
@@ -53,16 +53,20 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
         { heading: 'Una planificación clara para las familias', body: 'Al escribirnos, indica la fecha, los adultos y niños previstos y cualquier necesidad importante. Confirmaremos disponibilidad, horario, menú y espacio para que sepas qué esperar antes del día.' },
       ],
       faq: [
+        { question: '¿Con cuánta antelación conviene reservar la comunión?', answer: 'Escríbenos en cuanto conozcáis la fecha. La temporada de comuniones se concentra en primavera y la disponibilidad depende del calendario y de otros eventos ya confirmados.' },
         { question: '¿Hay un menú específico para niños?', answer: 'La oferta puede cambiar. Consulta los menús activos y pregúntanos por las opciones disponibles para los más pequeños antes de confirmar.' },
         { question: '¿Podemos conocer el espacio antes de decidir?', answer: 'Solicita una cita desde Contacto. El equipo te indicará disponibilidad para visitar las instalaciones y valorar el montaje de tu celebración.' },
         { question: '¿Qué información necesitáis para preparar una propuesta?', answer: 'Fecha, número aproximado de adultos y niños, horario deseado y cualquier necesidad alimentaria o de montaje.' },
+        { question: '¿Qué menús hay y cuánto cuestan?', answer: 'Los menús de grupos publicados muestran los platos, el precio por persona, las bebidas y las condiciones, y son a partir de seis personas. Úsalos como referencia: la propuesta final para tu fecha se confirma por escrito.' },
+        { question: '¿Podéis adaptar el menú a alergias o intolerancias?', answer: 'Sí, indícanos las alergias e intolerancias al pedir la propuesta. El equipo revisará con vosotros los alérgenos de cada plato antes de confirmar.' },
+        { question: '¿Dónde está Villa Carmen?', answer: 'En Catarroja, junto a Albal (l’Horta Sud), a pocos kilómetros de Valencia. En Contacto tienes la dirección y la ruta para llegar.' },
       ],
     },
     en: {
       kicker: 'A meal for the whole family', title: 'Communion restaurant in Catarroja',
       intro: 'Celebrate a communion in Catarroja, near Valencia, with a meal that brings family and friends together. We will help you choose the space and menu so adults and children can enjoy a relaxed day.',
       image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_2.webp', imageAlt: 'Room for a family celebration at Alqueria Villa Carmen',
-      links: [{ href: '/contacto', label: 'Directions and enquiries' }, { href: '/checklist-celebraciones', label: 'Celebration checklist' }],
+      links: [{ href: '/contacto', label: 'Directions and enquiries' }, { href: '/menusdegrupos', label: 'Group menus with price per person' }, { href: '/checklist-celebraciones', label: 'Celebration checklist' }],
       sections: [
         { heading: 'A space suited to your celebration', body: 'The alqueria has rooms and gardens. Depending on the date, party size and meal, we will suggest a suitable location and layout rather than assuming one fixed capacity.' },
         { heading: 'Straightforward menus for sharing', body: 'Published group menus are a reference, not a confirmed communion menu. Request the proposal for your date with prices, dishes, drinks, adults, children and terms; our team can answer allergen questions before you confirm.' },
@@ -70,9 +74,13 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
         { heading: 'Clear planning for families', body: 'When you write, include the date, expected adults and children and any important needs. We will confirm availability, timing, menu and space so you know what to expect.' },
       ],
       faq: [
+        { question: 'How far ahead should we book the communion?', answer: 'Contact us as soon as you know the date. Communion season is concentrated in spring and availability depends on the calendar and events already confirmed.' },
         { question: 'Is there a specific children’s menu?', answer: 'The offer can change. Check active menus and ask us about current options for younger guests before confirming.' },
         { question: 'Can we see the space before deciding?', answer: 'Request an appointment through Contact. Our team will advise on visiting the venue and considering your celebration layout.' },
         { question: 'What do you need for a proposal?', answer: 'Your date, approximate numbers of adults and children, preferred time and any dietary or layout requirements.' },
+        { question: 'Which menus are available and how much do they cost?', answer: 'Published group menus show dishes, price per person, drinks and conditions, and start at six people. Use them as a reference: the final proposal for your date is confirmed in writing.' },
+        { question: 'Can you adapt the menu for allergies or intolerances?', answer: 'Yes, tell us about allergies and intolerances when you request a proposal. Our team will review the allergens of each dish with you before confirming.' },
+        { question: 'Where is Villa Carmen?', answer: 'In Catarroja, next to Albal (l’Horta Sud), a few kilometres from Valencia. The Contact page has the address and directions.' },
       ],
     },
   },
@@ -81,7 +89,7 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
       kicker: 'Una comida familiar para recibir al bebé', title: 'Restaurante para bautizos en Catarroja',
       intro: 'Celebra el bautizo con una comida familiar tranquila en Catarroja, cerca de Valencia. Os ayudamos a elegir salón o jardín y menú para que la familia disfrute del día y vosotros podáis atender al bebé con calma.',
       image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_1.webp', imageAlt: 'Salón decorado con luces y plantas para una celebración familiar en Alquería Villa Carmen',
-      links: [{ href: '/contacto', label: 'Cómo llegar y pedir información' }, { href: '/checklist-celebraciones', label: 'Checklist para tu celebración' }],
+      links: [{ href: '/contacto', label: 'Cómo llegar y pedir información' }, { href: '/menusdegrupos', label: 'Menús de grupos con precio por persona' }, { href: '/checklist-celebraciones', label: 'Checklist para tu celebración' }],
       sections: [
         { heading: 'Salón o jardín según la fecha y los invitados', body: 'La alquería tiene salones y jardines. Según la época del año, el número de invitados y el horario después de la ceremonia, os propondremos el espacio y el montaje adecuados.' },
         { heading: 'Menús de grupo con precio cerrado', body: 'Consulta los menús publicados como referencia y pide la propuesta aplicable al bautizo. Antes de confirmar, revisad precio por persona, bebidas, suplementos, adultos, niños, horario y necesidades alimentarias con el equipo.' },
@@ -92,13 +100,16 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
         { question: '¿Podemos venir directamente después de la ceremonia?', answer: 'Indícanos la hora prevista de la ceremonia para ajustar el horario de la comida. El equipo confirmará el horario al cerrar la reserva.' },
         { question: '¿Hay menú para niños?', answer: 'La oferta puede cambiar. Consulta los menús activos y pregúntanos por las opciones disponibles para los más pequeños antes de confirmar.' },
         { question: '¿Qué necesitáis para preparar una propuesta?', answer: 'Fecha, hora de la ceremonia, número aproximado de adultos y niños y cualquier necesidad alimentaria o de montaje.' },
+        { question: '¿Qué menús hay y cuánto cuestan?', answer: 'Los menús de grupos publicados muestran los platos, el precio por persona, las bebidas y las condiciones, y son a partir de seis personas. Úsalos como referencia: la propuesta final para tu fecha se confirma por escrito.' },
+        { question: '¿Podéis adaptar el menú a alergias o intolerancias?', answer: 'Sí, indícanos las alergias e intolerancias al pedir la propuesta. El equipo revisará con vosotros los alérgenos de cada plato antes de confirmar.' },
+        { question: '¿Dónde está Villa Carmen?', answer: 'En Catarroja, junto a Albal (l’Horta Sud), a pocos kilómetros de Valencia. En Contacto tienes la dirección y la ruta para llegar.' },
       ],
     },
     en: {
       kicker: 'A family meal to welcome the baby', title: 'Christening restaurant in Catarroja',
       intro: 'Celebrate a christening with a relaxed family meal in Catarroja, near Valencia. We will help you choose a room or garden and a menu so your family can enjoy the day while you look after the baby calmly.',
       image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_1.webp', imageAlt: 'Room decorated with lights and plants for a family celebration at Alqueria Villa Carmen',
-      links: [{ href: '/contacto', label: 'Directions and enquiries' }, { href: '/checklist-celebraciones', label: 'Celebration checklist' }],
+      links: [{ href: '/contacto', label: 'Directions and enquiries' }, { href: '/menusdegrupos', label: 'Group menus with price per person' }, { href: '/checklist-celebraciones', label: 'Celebration checklist' }],
       sections: [
         { heading: 'A room or garden to suit your date and guests', body: 'The alqueria has rooms and gardens. Depending on the season, guest count and timing after the ceremony, we will suggest a suitable space and layout.' },
         { heading: 'Group menus at a set price', body: 'Browse published menus as a reference and request the proposal for your christening. Confirm per-person prices, drinks, supplements, adults, children, timing and dietary needs with our team before booking.' },
@@ -109,6 +120,49 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
         { question: 'Can we come straight after the ceremony?', answer: 'Tell us the expected ceremony time so we can plan the meal around it. Our team will confirm timing when the booking is finalised.' },
         { question: 'Is there a children’s menu?', answer: 'The offer can change. Check active menus and ask us about current options for younger guests before confirming.' },
         { question: 'What do you need for a proposal?', answer: 'Your date, ceremony time, approximate numbers of adults and children and any dietary or layout requirements.' },
+        { question: 'Which menus are available and how much do they cost?', answer: 'Published group menus show dishes, price per person, drinks and conditions, and start at six people. Use them as a reference: the final proposal for your date is confirmed in writing.' },
+        { question: 'Can you adapt the menu for allergies or intolerances?', answer: 'Yes, tell us about allergies and intolerances when you request a proposal. Our team will review the allergens of each dish with you before confirming.' },
+        { question: 'Where is Villa Carmen?', answer: 'In Catarroja, next to Albal (l’Horta Sud), a few kilometres from Valencia. The Contact page has the address and directions.' },
+      ],
+    },
+  },
+
+  // Coordination id: birthday_landing_v1 - "cumpleaños Catarroja/Valencia" had no page.
+  '/cumpleanos': {
+    es: {
+      kicker: 'Celebraciones en Alquería Villa Carmen', title: 'Celebrar un cumpleaños en Catarroja',
+      intro: 'Celebra tu cumpleaños, el de tus padres o el de los peques con una comida entre jardines en Catarroja, cerca de Valencia. Elige un menú de grupo o una mesa con arroces para compartir y nosotros nos ocupamos del resto.',
+      image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_3.webp', imageAlt: 'Salón de Alquería Villa Carmen preparado para una comida de cumpleaños',
+      links: [{ href: '/menusdegrupos', label: 'Menús de grupos con precio por persona' }, { href: '/arroces-y-paellas', label: 'Arroces y paellas para compartir' }, { href: '/reservas', label: 'Reservar mesa' }],
+      sections: [
+        { heading: 'Una comida para celebrar sin preocuparte', body: 'Para un cumpleaños en familia o con amigos puedes reservar mesa con el menú de fin de semana o elegir uno de los menús de grupos publicados, con precio por persona, bebidas y condiciones. Si el grupo es grande o buscas un espacio propio, pídenos una propuesta.' },
+        { heading: 'Salones y jardines según el grupo', body: 'La alquería tiene comedor, salones y jardines. Según la fecha, el número de invitados y el horario, te propondremos la ubicación y el montaje adecuados para la celebración.' },
+        { heading: 'Arroces y cocina mediterránea para compartir', body: 'La cocina mediterránea y los arroces son la identidad de la casa. Para encargar arroz el mínimo es de dos personas; la paella valenciana se prepara por encargo. Consulta los platos de cada menú antes de reservar.' },
+        { heading: 'Qué indicarnos al pedir la propuesta', body: 'Cuéntanos la fecha, cuántos adultos y niños vendréis y cualquier necesidad importante. Confirmaremos disponibilidad, menú, espacio y condiciones por escrito.', items: ['Fecha y horario aproximado.', 'Número de adultos y niños.', 'Alergias, intolerancias o necesidades de montaje.'] },
+      ],
+      faq: [
+        { question: '¿Puedo celebrar un cumpleaños sin menú de grupo?', answer: 'Sí. Para grupos pequeños puedes reservar mesa y comer con el menú del día o el de fin de semana. Los menús de grupos son a partir de seis personas.' },
+        { question: '¿Qué días abrís?', answer: 'Abrimos de jueves a domingo a mediodía. Consulta el horario actualizado en Contacto; las fechas festivas pueden tener un horario propio.' },
+        { question: '¿Podemos traer la tarta o pedir un detalle especial?', answer: 'Coméntanoslo al pedir la propuesta o al reservar. El equipo te dirá qué es posible para tu fecha antes de confirmar.' },
+        { question: '¿Cómo pido una propuesta para un cumpleaños?', answer: 'Rellena el formulario de esta página o escríbenos desde Contacto con la fecha, el número de invitados y lo que te gustaría celebrar.' },
+      ],
+    },
+    en: {
+      kicker: 'Celebrations at Alqueria Villa Carmen', title: 'Birthday celebrations in Catarroja',
+      intro: 'Celebrate your birthday, your parents’ or the children’s with a meal among the gardens in Catarroja, near Valencia. Choose a group menu or a table with rice dishes to share and we will take care of the rest.',
+      image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_3.webp', imageAlt: 'A room at Alqueria Villa Carmen prepared for a birthday meal',
+      links: [{ href: '/menusdegrupos', label: 'Group menus with price per person' }, { href: '/arroces-y-paellas', label: 'Rice and paella to share' }, { href: '/reservas', label: 'Book a table' }],
+      sections: [
+        { heading: 'A celebration meal without the worry', body: 'For a birthday with family or friends you can book a table with the weekend menu or choose one of the published group menus, with price per person, drinks and conditions. For a large group or a space of your own, ask us for a proposal.' },
+        { heading: 'Rooms and gardens to suit the group', body: 'The alqueria has a dining room, rooms and gardens. Depending on the date, guest count and timing, we will suggest a suitable location and layout for the celebration.' },
+        { heading: 'Rice and Mediterranean food for sharing', body: 'Mediterranean cooking and rice dishes are the identity of the house. Rice orders are for at least two people; Valencian paella is made to order. Check each menu’s dishes before booking.' },
+        { heading: 'What to tell us in your enquiry', body: 'Tell us the date, how many adults and children are coming and any important needs. We will confirm availability, menu, space and conditions in writing.', items: ['Date and approximate time.', 'Number of adults and children.', 'Allergies, intolerances or layout needs.'] },
+      ],
+      faq: [
+        { question: 'Can I celebrate a birthday without a group menu?', answer: 'Yes. Small groups can book a table and have the set lunch or the weekend menu. Group menus start at six people.' },
+        { question: 'Which days are you open?', answer: 'We open Thursday to Sunday for lunch. Check current hours on Contact; festive dates may have their own schedule.' },
+        { question: 'Can we bring the cake or ask for something special?', answer: 'Mention it in your enquiry or booking. Our team will tell you what is possible for your date before confirming.' },
+        { question: 'How do I request a birthday proposal?', answer: 'Use the form on this page or Contact with your date, guest count and what you would like to celebrate.' },
       ],
     },
   },
@@ -121,7 +175,7 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
       imageSizes: '(max-width: 800px) calc(100vw - 40px), 1280px',
       imageWidth: 800, imageHeight: 600,
       imageAlt: 'Mesa de banquete dorado preparada para un evento de empresa en Alquería Villa Carmen',
-      links: [{ href: '/contacto', label: 'Cómo llegar y pedir información' }, { href: '/checklist-celebraciones', label: 'Checklist para tu celebración' }],
+      links: [{ href: '/contacto', label: 'Cómo llegar y pedir información' }, { href: '/menusdegrupos', label: 'Menús de grupos con precio por persona' }, { href: '/checklist-celebraciones', label: 'Checklist para tu celebración' }],
       sections: [
         { heading: 'Un formato para cada encuentro', body: 'No todos los eventos necesitan el mismo montaje. Cuéntanos si se trata de una comida de equipo, presentación, reunión o celebración y revisaremos contigo el uso de salones y jardines.' },
         { heading: 'Menús y condiciones fáciles de consultar', body: 'Las fichas de grupos muestran las propuestas activas, precios por persona, mínimos, bebidas y suplementos. El equipo confirmará la selección final, los horarios y las necesidades alimentarias.' },
@@ -144,7 +198,7 @@ export const celebrationContent: Record<string, Record<Lang, EditorialContent>> 
       imageSizes: '(max-width: 800px) calc(100vw - 40px), 1280px',
       imageWidth: 800, imageHeight: 600,
       imageAlt: 'Golden banquet table set for a company event at Alquería Villa Carmen',
-      links: [{ href: '/contacto', label: 'Directions and enquiries' }, { href: '/checklist-celebraciones', label: 'Celebration checklist' }],
+      links: [{ href: '/contacto', label: 'Directions and enquiries' }, { href: '/menusdegrupos', label: 'Group menus with price per person' }, { href: '/checklist-celebraciones', label: 'Celebration checklist' }],
       sections: [
         { heading: 'A format for every gathering', body: 'Not every event needs the same layout. Tell us whether it is a team meal, presentation, meeting or celebration and we will review how our rooms and gardens could work.' },
         { heading: 'Clear menus and conditions', body: 'Group menu pages show current options, per-person prices, minimums, drinks and supplements. Our team will confirm the final selection, schedule and dietary requirements.' },

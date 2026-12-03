@@ -61,12 +61,11 @@ const cafes = cafesResponse.items || []
 const bebidas = bebidasResponse.items || []
 const vinos = { TINTO: tintoResponse.vinos || [] }
 const itemRoutes = (itemRoutesResponse.items || []).filter((item) => item && item.active !== false)
-// Coordination id: seo_item_unavailable_v1 - a dish or wine switched off less
-// than 60 days ago keeps its page (200, "not available right now"); older ones
-// redirect to their menu and the ones without a menu answer 410.
-const unavailableItemRoutes = (itemRoutesResponse.unavailable || []).filter(Boolean).map((item) => ({ ...item, active: false }))
-const pageItemRoutes = [...itemRoutes, ...unavailableItemRoutes]
-const unavailableItemPaths = new Set(unavailableItemRoutes.flatMap((item) => [item.path, `/en${item.path}`]))
+// Coordination id: seo_item_persistent_pages_v1 - every dish or wine page that
+// ever existed keeps answering 200: switched off, out of its menu or deleted,
+// it renders its last content as "not in the carta right now". The link to its
+// menu is replaced by today's menu when that menu is no longer published.
+const unavailableItemRoutesRaw = (itemRoutesResponse.unavailable || []).filter(Boolean).map((item) => ({ ...item, active: false }))
 const legalPages = Object.fromEntries(legalResponses.map((page) => [page.slug, page]))
 
 const redirects = { ...(itemRoutesResponse.redirects || {}), '/index.php': '/', '/reservas.php': '/reservas', '/avisolegal.html': '/avisolegal', '/protecciondatos.html': '/protecciondatos', '/booking_policies.php': '/booking-policies', '/reservas-especiales-politica.html': '/reservas-especiales-politica', '/menudegrupos': '/menusdegrupos', '/menudegrupos.php': '/menusdegrupos', '/menusdegrupos.php': '/menusdegrupos' }
@@ -86,6 +85,9 @@ const menuText = (menu) => `${menu.menu_title || ''} ${menu.slug || ''}`.normali
 const seasonalLegacyMenus = {
   menuNavidad: seasonalMenus.find((menu) => menu.slug === 'menu-navidad-50') || seasonalMenus.find((menu) => menuText(menu).includes('navidad') && !menuText(menu).includes('grupo')),
   menuNochevieja: seasonalMenus.find((menu) => menuText(menu).includes('nochevieja')),
+  // Coordination id: seo_404_cleanup_v1 - the old San Valentin URL follows the
+  // seasonal menu when it is published, 410 otherwise.
+  menusanvalentin: seasonalMenus.find((menu) => menuText(menu).includes('valentin')),
 }
 const retiredLegacyPaths = []
 for (const [source, menu] of Object.entries({ ...legacyMenus, ...seasonalLegacyMenus })) {
@@ -100,6 +102,25 @@ for (const [source, menu] of Object.entries({ ...legacyMenus, ...seasonalLegacyM
 }
 if (sidebar.postres_page_active) redirects['/confpostres.php'] = '/postres'
 else retiredLegacyPaths.push('/confpostres.php')
+// Coordination id: seo_404_cleanup_v1 - a food page switched off in the
+// backoffice (its dishes live inside the menus) redirects to today's menu
+// instead of answering 404. Same for its legacy .php URL.
+const todayMenuPath = legacyMenus.DIA ? ssr.menuPath(legacyMenus.DIA) : ''
+for (const [path, active] of Object.entries({ '/postres': sidebar.postres_page_active, '/cafes': sidebar.cafe_page_active, '/bebidas': sidebar.bebidas_page_active })) {
+  if (active || !todayMenuPath) continue
+  redirects[path] = todayMenuPath
+  if (path === '/postres') {
+    redirects['/confpostres.php'] = todayMenuPath
+    const retired = retiredLegacyPaths.indexOf('/confpostres.php')
+    if (retired >= 0) retiredLegacyPaths.splice(retired, 1)
+  }
+}
+const renderedMenuPaths = new Set(Object.values(menus).map((menu) => ssr.menuPath(menu)))
+const unavailableItemRoutes = unavailableItemRoutesRaw.map((item) => (
+  item.entity_type === 'wine' || renderedMenuPaths.has(item.menu_path) ? item : { ...item, menu_path: todayMenuPath }
+))
+const pageItemRoutes = [...itemRoutes, ...unavailableItemRoutes]
+const unavailableItemPaths = new Set(unavailableItemRoutes.flatMap((item) => [item.path, `/en${item.path}`]))
 const withEnglish = Object.fromEntries(Object.entries(redirects).flatMap(([from, to]) => [[from, to], [`/en${from}`, `/en${to === '/' ? '' : to}`]]))
 const baseData = { menus, sidebar, redirects: withEnglish, itemRoutes: pageItemRoutes, cafesSeo }
 const foodActive = { '/postres': sidebar.postres_page_active, '/vinos': sidebar.vinos_page_active, '/cafes': sidebar.cafe_page_active, '/bebidas': sidebar.bebidas_page_active }
@@ -132,6 +153,7 @@ const editorialFiles = new Map([
   ['/comuniones', 'src/routes/client/CelebrationLanding.tsx'],
   ['/bautizos', 'src/lib/celebrationContent.ts'],
   ['/eventos-empresa', 'src/lib/celebrationContent.ts'],
+  ['/cumpleanos', 'src/lib/celebrationContent.ts'],
   ['/menusdegrupos', 'src/routes/client/GroupLanding.tsx'],
   ['/postres', 'src/routes/client/Postres.tsx'],
   ['/cafes', 'src/routes/client/Cafes.tsx'],
@@ -291,5 +313,5 @@ const robots = [
 ].join('\n')
 await writeFile(join(dist, 'robots.txt'), robots)
 await writeFile(join(dist, 'seo-routes.json'), JSON.stringify({ lastModified: Object.fromEntries(geoEntries.map((entry) => [entry.path, entry.lastModified])), markdownPaths: Object.fromEntries(geoEntries.map((entry) => [entry.path, markdownPath(entry.path)])), redirects: withEnglish, gonePaths: [...new Set([...ssr.GONE_PATHS, ...retiredLegacyPaths, ...(itemRoutesResponse.gone || [])])].flatMap((path) => [path, `/en${path}`]), menuPaths: Object.fromEntries(Object.values(menus).map((menu) => [menu.id, ssr.menuPath(menu)])), groupMenuPaths: Object.fromEntries(groupMenus.filter((menu) => menus[String(menu.id)]).map((menu) => [menu.id, ssr.menuPath(menu)])), appPaths }, null, 2))
-console.log(`[prerender] seo_item_unavailable_v1 unavailable=${unavailableItemRoutes.length} redirected=${Object.keys(itemRoutesResponse.redirects || {}).length} gone=${(itemRoutesResponse.gone || []).length}`)
+console.log(`[prerender] seo_item_persistent_pages_v1 unavailable=${unavailableItemRoutes.length} redirected=${Object.keys(itemRoutesResponse.redirects || {}).length} gone=${(itemRoutesResponse.gone || []).length}`)
 console.log(`[prerender] rendered ${paths.length} pages, ${Object.keys(menus).length} menus, ${indexableGeoEntries.length} sitemap URLs and ${geoEntries.length} Markdown alternatives`)
