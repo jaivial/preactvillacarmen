@@ -30,6 +30,11 @@ window.addEventListener('vite:preloadError', (event) => {
 })
 const { lang } = stripLanguagePrefix(pathname)
 const container = document.getElementById('app')!
+// The gift card shell is served with a server-rendered body so a crawler never
+// receives an empty <main>. That block is not part of the app tree, so it is
+// dropped before hydrating instead of being diffed against the vdom.
+// Coordination id: gift_cards_seo_routes_v1
+container.querySelectorAll('[data-seo-ssr]').forEach((node) => node.remove())
 const application = (
   <JotaiProvider>
     <I18nProvider initialLang={lang}>
