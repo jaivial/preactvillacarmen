@@ -292,8 +292,8 @@ export function ClientHeader() {
 
   const menuItems = useMemo<NavItem[]>(
     () => [
-      { href: '/menufindesemana', labelKey: 'nav.weekendMenu', visibilityKey: 'menufindesemana' },
-      { href: '/menudeldia', labelKey: 'nav.dailyMenu', visibilityKey: 'menudeldia' },
+      { href: '/menu/menu-fin-de-semana', labelKey: 'nav.weekendMenu', visibilityKey: 'menufindesemana' },
+      { href: '/menu/menu-del-dia', labelKey: 'nav.dailyMenu', visibilityKey: 'menudeldia' },
     ],
     []
   )

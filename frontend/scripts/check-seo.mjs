@@ -40,6 +40,8 @@ const sitemap = await readFile(join(dist, 'sitemap.xml'), 'utf8')
 const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => localPath(m[1]))
 check(new Set(sitemapPaths).size === sitemapPaths.length, 'sitemap.xml: duplicate URLs')
 const sitemapSet = new Set(sitemapPaths)
+const gonePaths = new Set((routeManifest.gonePaths || []).map((path) => cleanPath(path)))
+for (const path of sitemapPaths) check(!redirectPaths.has(path) && !gonePaths.has(path), `${path}: sitemap URL is also a redirect or 410 path`)
 const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1])
 check(sitemapEntries.length === sitemapPaths.length, 'sitemap.xml: every URL must have one complete entry')
 for (const entry of sitemapEntries) {
