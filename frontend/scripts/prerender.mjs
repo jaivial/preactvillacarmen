@@ -68,7 +68,9 @@ const itemRoutes = (itemRoutesResponse.items || []).filter((item) => item && ite
 const unavailableItemRoutesRaw = (itemRoutesResponse.unavailable || []).filter(Boolean).map((item) => ({ ...item, active: false }))
 const legalPages = Object.fromEntries(legalResponses.map((page) => [page.slug, page]))
 
-const redirects = { ...(itemRoutesResponse.redirects || {}), '/index.php': '/', '/reservas.php': '/reservas', '/avisolegal.html': '/avisolegal', '/protecciondatos.html': '/protecciondatos', '/booking_policies.php': '/booking-policies', '/reservas-especiales-politica.html': '/reservas-especiales-politica', '/menudegrupos': '/menusdegrupos', '/menudegrupos.php': '/menusdegrupos', '/menusdegrupos.php': '/menusdegrupos' }
+// Persistent legacy menu aliases still reported as 404 in Search Console.
+// 99005 is intentionally omitted pending a decision on its destination.
+const redirects = { ...(itemRoutesResponse.redirects || {}), '/menu/99000': '/menu/menu-del-dia', '/menu/99001': '/menu/menu-fin-de-semana', '/menu/99002': '/menu/menu-navidad', '/index.php': '/', '/reservas.php': '/reservas', '/avisolegal.html': '/avisolegal', '/protecciondatos.html': '/protecciondatos', '/booking_policies.php': '/booking-policies', '/reservas-especiales-politica.html': '/reservas-especiales-politica', '/menudegrupos': '/menusdegrupos', '/menudegrupos.php': '/menusdegrupos', '/menusdegrupos.php': '/menusdegrupos' }
 const conventionalMenus = Object.values(menus).filter((menu) => menu.menu_type === 1 && menu.active)
 const legacyMenus = {
   DIA: conventionalMenus.find((menu) => String(menu.legacy_source_table || '').toUpperCase() === 'DIA') || conventionalMenus.find((menu) => menu.slug === 'menu-del-dia-41'),
