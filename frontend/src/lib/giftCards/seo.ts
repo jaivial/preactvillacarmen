@@ -1,4 +1,5 @@
 import type { GiftCardProduct } from './types'
+import { PRODUCT_CODE, productIdentity } from '../seo/productIdentity'
 
 export function productJsonLd(p: GiftCardProduct, origin: string): unknown[] {
   const url = p.seo.canonicalUrl || `${origin}/tarjetas-regalo/${p.slug}`
@@ -10,6 +11,7 @@ export function productJsonLd(p: GiftCardProduct, origin: string): unknown[] {
       description: p.seo.description || p.description,
       image: p.seo.ogImageUrl || p.imageUrl || undefined,
       url,
+      ...productIdentity(PRODUCT_CODE.giftCard, p.id),
       offers: {
         '@type': 'Offer',
         price: (p.priceCents / 100).toFixed(2),
