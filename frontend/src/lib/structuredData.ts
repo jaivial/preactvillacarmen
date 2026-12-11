@@ -6,6 +6,7 @@ import { celebrationContent } from './celebrationContent'
 import { riceContent } from './editorialContent'
 import { menuSEOContent } from './menuSeoContent'
 import { prerenderData } from './prerenderData'
+import { PRODUCT_CODE, productIdentity } from './seo/productIdentity'
 
 export type BreadcrumbItem = { name: string; path: string }
 
@@ -127,7 +128,7 @@ export function structuredData(pathname: string, menus: MenuRouteEntry[] = [], i
       url: canonical,
       inLanguage: lang,
       ...(item.photo ? { image: [item.photo] } : {}),
-      ...(item.bodega ? { brand: { '@type': 'Brand', name: item.bodega } } : {}),
+      ...(item.entityType === 'wine' ? productIdentity(PRODUCT_CODE.wine, item.id, item.bodega) : {}),
       ...(properties.length ? { additionalProperty: properties } : {}),
       ...(offer ? { offers: offer } : {}),
       provider: { '@id': `${SITE_ORIGIN}/#restaurant` },
