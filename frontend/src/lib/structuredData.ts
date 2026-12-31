@@ -100,7 +100,8 @@ export function structuredData(pathname: string, menus: MenuRouteEntry[] = [], i
   if (menu) graph.push({
     '@type': 'Menu', '@id': `${canonical}#menu`, name: menu.title[lang].split('|')[0].trim(), url: canonical, inLanguage: lang,
     provider: { '@id': `${SITE_ORIGIN}/#restaurant` },
-    ...(price > 0 ? { offers: { '@type': 'Offer', price: price.toFixed(2), priceCurrency: 'EUR', url: canonical } } : {}),
+    // Coordination id: special_menu_schedule_v1 - nothing on offer while full.
+    ...(price > 0 && !menu.completo ? { offers: { '@type': 'Offer', price: price.toFixed(2), priceCurrency: 'EUR', url: canonical } } : {}),
   })
   // Coordination id: celebration_faq_schema_v1 - visible FAQ on celebration pages feeds FAQPage.
   // Coordination id: cafes_page_seo_v1 - the /cafes FAQ comes from its backoffice SEO.
