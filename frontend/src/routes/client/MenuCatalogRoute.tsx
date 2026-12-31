@@ -42,8 +42,8 @@ function MenuLocalLinks({ menu }: { menu: PublicMenu }) {
         {es ? ' y del puerto de Catarroja.' : ' and Catarroja port.'}
         {/* Coordination id: valentine_page_v1 */}
         {menuPath(menu) === VALENTINE_PATH ? null : <>
-          {es ? ' Para el 14 de febrero, consulta el ' : ' For 14 February, see the '}
-          <Link href={VALENTINE_PATH} data-testid="menu-local-valentine-link">{es ? 'menú de San Valentín' : 'Valentine’s Day menu'}</Link>.
+          {es ? ' Consulta también la página del ' : ' See also our '}
+          <Link href={VALENTINE_PATH} data-testid="menu-local-valentine-link">{es ? 'menú de San Valentín' : 'Valentine’s Day menu'}</Link>{es ? '.' : ' page.'}
         </>}
       </p>
     </nav>
@@ -101,7 +101,10 @@ export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
 
   // Coordination id: valentine_page_v1 - permanent page until a published menu
   // takes this seo_slug over; the backend serves that menu on the same URL.
-  if (!menu && !props.params.menuSlug && `/menu/${menuKey}` === VALENTINE_PATH) return <MenuSanValentin />
+  // Once the sidebar lists that menu, "to be confirmed" must not show while it
+  // loads or if its request fails.
+  if (!menu && !props.params.menuSlug && `/menu/${menuKey}` === VALENTINE_PATH
+    && !prerenderData().sidebar?.menus.some((item) => item.seo_slug === menuKey)) return <MenuSanValentin />
 
   if (menu === undefined) {
     return (
