@@ -7,7 +7,9 @@ import { OPENING_HOURS } from './restaurant'
 // editorial-lastmod.mjs. A backoffice menu with this seo_slug takes the URL over.
 export const VALENTINE_PATH = '/menu/menu-san-valentin'
 
-// 14 February 2027 is a Sunday: lunch service only.
+// 14 February 2027 is a Sunday: lunch is the usual service. Dinner (21:00 to
+// 23:00) is only a possibility, so it stays out of the title, description and
+// opening-hours data until the owner confirms it.
 const sunday = OPENING_HOURS[3]
 export const VALENTINE_HOURS: Record<Lang, string> = {
   es: `de ${sunday.opens} a ${sunday.closes}`,
@@ -24,12 +26,12 @@ export const valentineContent: Record<Lang, EditorialContent> = {
     imageCaption: 'Fotografía propia de Alquería Villa Carmen: uno de nuestros salones.',
     links: [{ href: '/reservas', label: 'Reservar mesa' }, { href: '/menu/menu-fin-de-semana', label: 'Menú fin de semana' }, { href: '/contacto', label: 'Contacto y cómo llegar' }],
     sections: [
-      { heading: 'Qué día y a qué hora', body: `El 14 de febrero de 2027 es domingo. Abrimos a mediodía en nuestro horario habitual de los domingos, ${VALENTINE_HOURS.es}, en C/ Sequia de Rascanya, 2, Catarroja (Valencia).` },
+      { heading: 'Qué día y a qué hora', body: `El 14 de febrero de 2027 es domingo. Abrimos a mediodía en nuestro horario habitual de los domingos, ${VALENTINE_HOURS.es}, en C/ Sequia de Rascanya, 2, Catarroja (Valencia). Es posible que ese día abramos también para cenar, de 21:00 a 23:00, pero está por confirmar y todavía no se puede reservar.` },
       { heading: 'Qué incluye el menú', body: 'Los platos, el precio y las bebidas de 2027 están por confirmar. Los publicaremos en esta misma página. Mientras tanto, más abajo tienes el menú de San Valentín 2026 como referencia.' },
       { heading: 'Cómo reservar', body: 'La web admite reservas con hasta 40 días de antelación. Si todavía no puedes elegir el 14 de febrero, llámanos o escríbenos por WhatsApp al 638 85 72 94.' },
     ],
     faq: [
-      { question: '¿Qué día es San Valentín en 2027?', answer: `Es el domingo 14 de febrero de 2027. Ese día abrimos a mediodía, ${VALENTINE_HOURS.es}.` },
+      { question: '¿Qué día es San Valentín en 2027?', answer: `Es el domingo 14 de febrero de 2027. Ese día abrimos a mediodía, ${VALENTINE_HOURS.es}. Es posible que abramos también para cenar, de 21:00 a 23:00, pero está por confirmar y todavía no se puede reservar.` },
       { question: '¿Está confirmado el menú de San Valentín 2027?', answer: 'Todavía no: los platos y el precio están por confirmar. El menú de esta página es el de 2026 y sirve solo como referencia: el de 2027 puede ser distinto.' },
       { question: '¿Cómo reservo mesa para San Valentín?', answer: 'Por la web, con hasta 40 días de antelación, o consultándonos por teléfono o WhatsApp en el 638 85 72 94. La web no admite reservas para el mismo día.' },
       { question: '¿Y si tengo alergias o intolerancias?', answer: 'Indícalas al reservar o escríbenos por WhatsApp y te confirmamos las opciones disponibles. La lista de platos de 2026 no detalla los alérgenos.' },
@@ -44,12 +46,12 @@ export const valentineContent: Record<Lang, EditorialContent> = {
     imageCaption: 'Villa Carmen’s own photograph: one of our dining rooms.',
     links: [{ href: '/reservas', label: 'Book a table' }, { href: '/menu/menu-fin-de-semana', label: 'Weekend menu' }, { href: '/contacto', label: 'Contact and directions' }],
     sections: [
-      { heading: 'Date and opening hours', body: `14 February 2027 is a Sunday. We open for lunch during our usual Sunday hours, ${VALENTINE_HOURS.en}, at C/ Sequia de Rascanya, 2, Catarroja (Valencia).` },
+      { heading: 'Date and opening hours', body: `14 February 2027 is a Sunday. We open for lunch during our usual Sunday hours, ${VALENTINE_HOURS.en}, at C/ Sequia de Rascanya, 2, Catarroja (Valencia). We may also open for dinner that day, from 21:00 to 23:00, but this is still to be confirmed and cannot be booked yet.` },
       { heading: 'What the menu includes', body: 'The 2027 dishes, price and drinks are still to be confirmed. We will publish them on this page. Meanwhile, the 2026 Valentine’s Day menu is below for reference.' },
       { heading: 'How to book', body: 'You can book online up to 40 days ahead. If you cannot select 14 February yet, call us or message us on WhatsApp at +34 638 85 72 94.' },
     ],
     faq: [
-      { question: 'What day is Valentine’s Day in 2027?', answer: `It is Sunday 14 February 2027. We open for lunch that day ${VALENTINE_HOURS.en}.` },
+      { question: 'What day is Valentine’s Day in 2027?', answer: `It is Sunday 14 February 2027. We open for lunch that day ${VALENTINE_HOURS.en}. We may also open for dinner, from 21:00 to 23:00, but this is still to be confirmed and cannot be booked yet.` },
       { question: 'Has the 2027 Valentine’s Day menu been confirmed?', answer: 'Not yet: the dishes and the price are still to be confirmed. The menu on this page is from 2026 and is for reference only: the 2027 menu may be different.' },
       { question: 'How do I book a table for Valentine’s Day?', answer: 'Online up to 40 days ahead, or by contacting us by phone or WhatsApp on +34 638 85 72 94. Same-day bookings cannot be made online.' },
       { question: 'What if I have allergies or intolerances?', answer: 'Tell us when booking or message us on WhatsApp and we will confirm the available options. The 2026 menu on this page does not list allergens.' },
