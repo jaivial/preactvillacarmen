@@ -89,6 +89,9 @@ const seasonalLegacyMenus = {
   menuNochevieja: seasonalMenus.find((menu) => menuText(menu).includes('nochevieja')),
   menusanvalentin: seasonalMenus.find((menu) => menuText(menu).includes('valentin')),
 }
+// Coordination id: valentine_page_v1 - celebrations with a permanent page keep
+// one 301 to it even while the backoffice has no menu for them.
+const seasonalPages = { menusanvalentin: ssr.VALENTINE_PATH }
 const retiredLegacyPaths = []
 // Coordination id: special_menu_schedule_v1 - the old routes of a celebration
 // survive between seasons: while its menu is not published they redirect to the
@@ -96,16 +99,16 @@ const retiredLegacyPaths = []
 const temporaryRedirects = []
 for (const [source, menu] of Object.entries({ ...legacyMenus, ...seasonalLegacyMenus })) {
   const path = source === 'DIA' ? '/menudeldia' : source === 'FINDE' ? '/menufindesemana' : `/${source}`
-  if (!menu && source in seasonalLegacyMenus) {
+  const target = menu ? ssr.menuPath(menu) : seasonalPages[source]
+  if (!target && source in seasonalLegacyMenus) {
     temporaryRedirects.push(path, `${path}.php`)
     redirects[path] = redirects[`${path}.php`] = '/menusdegrupos'
     continue
   }
-  if (!menu) {
+  if (!target) {
     retiredLegacyPaths.push(path, `${path}.php`)
     continue
   }
-  const target = ssr.menuPath(menu)
   redirects[path] = target
   redirects[`${path}.php`] = target
 }
@@ -166,6 +169,7 @@ const editorialFiles = new Map([
   ['/guia-arroces-valencianos', 'src/lib/editorialContent.ts'],
   ['/checklist-celebraciones', 'src/lib/celebrationContent.ts'],
   ['/restaurante-albufera-catarroja', 'src/lib/resourceContent.ts'],
+  [ssr.VALENTINE_PATH, 'src/lib/valentineContent.ts'],
   ['/eventos', 'src/routes/client/Eventos.tsx'],
   ['/bodas', 'src/routes/client/CelebrationLanding.tsx'],
   ['/comuniones', 'src/routes/client/CelebrationLanding.tsx'],
