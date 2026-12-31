@@ -96,7 +96,7 @@ const DICT: Dictionary = {
   'home.local.before': { es: '¿Buscas dónde comer en Catarroja? Somos una ', en: 'Looking for lunch in Catarroja? We are a ' },
   'home.local.rice': { es: 'arrocería en Catarroja', en: 'rice restaurant in Catarroja' },
   'home.local.middle': { es: ' con paella valenciana por encargo y arroces secos y melosos, cerca del puerto de Catarroja: un ', en: ' with Valencian paella made to order and dry and creamy rice, near Catarroja port: a ' },
-  'home.local.albufera': { es: 'restaurante junto a la Albufera', en: 'restaurant by l’Albufera' },
+  'home.local.albufera': { es: 'restaurante cerca de la Albufera', en: 'restaurant near l’Albufera' },
   'home.local.after': { es: ' para comer después de un paseo en barca.', en: ' for lunch after a boat trip.' },
   'home.discovery.explore': { es: 'Descubrir', en: 'Explore' },
   'home.discovery.weekend': { es: 'Comer el fin de semana', en: 'Weekend lunch' },
