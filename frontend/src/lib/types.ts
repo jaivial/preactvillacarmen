@@ -701,6 +701,8 @@ export type SpecialDatePublic = {
   /** Coordination id: special_date_whatsapp_only_v1 */
   whatsapp_only?: boolean
   whatsapp_phone?: string
+  /** Coordination id: special_menu_schedule_v1 */
+  bookings_closed?: boolean
   max_per_table_enabled: boolean
   max_per_table?: number | null
   /** Coordination id: mobility_issues_v1 */

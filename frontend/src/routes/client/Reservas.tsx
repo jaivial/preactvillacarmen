@@ -462,6 +462,9 @@ export function Reservas() {
   // unbounded growth when many special dates are scheduled.
   const SPECIAL_MAX_DAYS = 183
   const [specialDatesMap, setSpecialDatesMap] = useState<Record<string, SpecialDateSummary>>({})
+  // Coordination id: special_menu_schedule_v1 - date of a ?date= link that
+  // takes no bookings; the map above may not reach that far.
+  const [closedLinkISO, setClosedLinkISO] = useState('')
   // Coordination id: special_date_whatsapp_only_v1 - WhatsApp the notice links to.
   const [specialWhatsAppPhone, setSpecialWhatsAppPhone] = useState('')
   const maxDate = useMemo(() => {
@@ -855,6 +858,8 @@ export function Reservas() {
   // on the legacy flow even if the user toggled it before navigating away.
   // Coordination id: special_date_whatsapp_only_v1
   const whatsAppOnlySelected = Boolean(selectedDate && isWhatsAppOnlySpecialISO(selectedDate, specialDatesMap))
+  // Coordination id: special_menu_schedule_v1
+  const bookingsClosedSelected = Boolean(selectedDate && (selectedDate === closedLinkISO || activeSpecialSummary?.bookings_closed))
   const specialTermsRequired = isSpecialActiveForSelected && Boolean(activeSpecialSummary?.prereserva_enabled)
 
   // Coordination id: special_menu_principales_step_v1 - does any counted
@@ -1530,6 +1535,22 @@ export function Reservas() {
     restoringRef.current = true
     const restore = async () => {
       if (!init.date) return
+      // Which flow does this date use? Ask the single-date endpoint rather
+      // than reading `specialDatesMap`: that map is filled by a separate
+      // async fetch and this effect runs once on mount, so its closure can
+      // still see an empty map and wrongly rebuild the legacy flow for a
+      // special date. The detail endpoint is authoritative and returns
+      // is_active, prereserva_enabled, mobility_enabled and menus together.
+      const loadSpecialDate = async (iso: string): Promise<SpecialDatePublic | null> => {
+        try {
+          const res = await apiGetJson<SpecialDateResponse>(
+            `/api/reservations/special-date?date=${encodeURIComponent(iso)}`
+          )
+          return res?.special_date ?? (res?.date ? (res as SpecialDatePublic) : null)
+        } catch {
+          return null
+        }
+      }
       // Coordination id: special_menu_cta_v1 - a deep link with only ?date=
       // (special menu "RESERVAR" button) opens the calendar on that month
       // with the day already selected.
@@ -1538,6 +1559,8 @@ export function Reservas() {
         const [linkYear, linkMonth] = init.date.split('-').map(Number)
         setViewYear(linkYear)
         setViewMonth0(linkMonth - 1)
+        // Before the selectors show up: a closed date never offers them.
+        if ((await loadSpecialDate(init.date))?.bookings_closed) setClosedLinkISO(init.date)
         await loadDateContext(init.date)
         console.log('[checkpoint] reservas_date_deeplink_selected', init.date)
         return
@@ -1546,23 +1569,14 @@ export function Reservas() {
       const dayCtx = await loadDateContext(init.date, { skipStepReset: !!init.step })
       setPartySize(init.party)
 
-      if (!init.step || init.step === 'date') return
-
-      // Which flow does this date use? Ask the single-date endpoint rather
-      // than reading `specialDatesMap`: that map is filled by a separate
-      // async fetch and this effect runs once on mount, so its closure can
-      // still see an empty map and wrongly rebuild the legacy flow for a
-      // special date. The detail endpoint is authoritative and returns
-      // is_active, prereserva_enabled, mobility_enabled and menus together.
-      let sd: SpecialDatePublic | null = null
-      try {
-        const res = await apiGetJson<SpecialDateResponse>(
-          `/api/reservations/special-date?date=${encodeURIComponent(init.date)}`
-        )
-        sd = res?.special_date ?? (res?.date ? (res as SpecialDatePublic) : null)
-      } catch {
-        sd = null
+      const sd = await loadSpecialDate(init.date)
+      // Coordination id: special_menu_schedule_v1
+      if (sd?.bookings_closed) {
+        setClosedLinkISO(init.date)
+        setStep('date')
+        return
       }
+      if (!init.step || init.step === 'date') return
       // The endpoint 404s for inactive dates, so a payload that parsed at all
       // is already active; `is_active` is only checked when present.
       // Coordination id: special_date_whatsapp_only_v1 - no web flow to restore.
@@ -1657,17 +1671,16 @@ export function Reservas() {
       return
     }
     if (!inMonth) return
+    // Coordination id: special_menu_schedule_v1
+    if (iso > todayISO && (iso === closedLinkISO || specialDatesMap[iso]?.bookings_closed)) {
+      pushToast('warning', text('Reservas cerradas', 'Bookings closed'), text('Las reservas para esta fecha no están abiertas.', 'Bookings for this date are not open.'))
+      return
+    }
     // Coordination id: special_date_whatsapp_only_v1 - booked only by
     // WhatsApp: select the day so the notice replaces the selectors.
     if (iso > todayISO && isWhatsAppOnlySpecialISO(iso, specialDatesMap)) {
       console.log('[checkpoint] special_date_whatsapp_only_v1 date_picked', iso)
       void loadDateContext(iso)
-      return
-    }
-
-    // Coordination id: special_menu_schedule_v1
-    if (iso > todayISO && specialDatesMap[iso]?.bookings_closed) {
-      pushToast('warning', text('Reservas cerradas', 'Bookings closed'), text('Las reservas para esta fecha no están abiertas.', 'Bookings for this date are not open.'))
       return
     }
 
@@ -2360,13 +2373,17 @@ export function Reservas() {
                 transition={{ duration: reduceMotion ? 0 : 0.22, ease: 'easeOut' }}
               >
                 <div class="resvCardHead" data-testid="reservas-booking-card-head">
-                  <div class="resvCardTitle" data-testid="reservas-booking-card-title">{whatsAppOnlySelected ? text('Reserva por WhatsApp', 'Book on WhatsApp') : specialTermsRequired ? text('Tu prereserva', 'Your pre-booking') : text('Tu reserva', 'Your reservation')}</div>
+                  <div class="resvCardTitle" data-testid="reservas-booking-card-title">{bookingsClosedSelected ? text('Reservas cerradas', 'Bookings closed') : whatsAppOnlySelected ? text('Reserva por WhatsApp', 'Book on WhatsApp') : specialTermsRequired ? text('Tu prereserva', 'Your pre-booking') : text('Tu reserva', 'Your reservation')}</div>
                   <div class="resvCardSub" data-testid="reservas-booking-card-subtitle">{selectedDate ? dateDisplay : text('Elige fecha, personas y hora.', 'Choose date, guests and time.')}</div>
                 </div>
 
                 {/* Coordination id: special_date_whatsapp_only_v1 - the notice
                     replaces the party / time selectors on this date. */}
-                {whatsAppOnlySelected ? (
+                {bookingsClosedSelected ? (
+                  <div class="resvNotice warn" role="note" data-testid="reservas-bookings-closed-notice">
+                    {text('Las reservas para esta fecha no están abiertas. Elige otro día en el calendario.', 'Bookings for this date are not open. Choose another day in the calendar.')}
+                  </div>
+                ) : whatsAppOnlySelected ? (
                   <SpecialDateWhatsAppNotice
                     title={specialDatesMap[selectedDate]?.title || text('esta fecha', 'this date')}
                     dateLabel={dateDisplay}
