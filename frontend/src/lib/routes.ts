@@ -50,9 +50,9 @@ export const PUBLIC_ROUTES: RouteMetadata[] = [
   // Coordination id: seo_ctr_titles_v2 - "puerto" and "cerca": the restaurant is near the port, not at it. Lunch only: do not promise dinners.
   page('/restaurante-albufera-catarroja', ['Restaurante cerca de la Albufera y el puerto de Catarroja | Villa Carmen', 'Restaurant near l’Albufera and Catarroja port | Villa Carmen'], ['Come arroces secos y melosos entre jardines, cerca del puerto de Catarroja y la Albufera. Abrimos de jueves a domingo a mediodía. Mira los menús y reserva.', 'Dry and creamy rice dishes among the gardens, near Catarroja port and l’Albufera. Open Thursday to Sunday for lunch. Check the menus and book a table.']),
   // Coordination id: valentine_page_v1 - no price here while the 2027 menu is not confirmed.
-  page(VALENTINE_PATH, ['Menú San Valentín 2027 | Restaurante en Catarroja, Valencia', 'Valentine’s Day menu 2027 | Restaurant in Catarroja, Valencia'], [
-    `San Valentín 2027 es domingo, 14 de febrero: abrimos a mediodía, ${VALENTINE_HOURS.es}. Consulta el menú de 2026 como referencia y cómo reservar mesa.`,
-    `Valentine’s Day 2027 is Sunday 14 February: we open for lunch ${VALENTINE_HOURS.en}. See the 2026 menu for reference and how to book a table.`]),
+  page(VALENTINE_PATH, ['Menú San Valentín | Restaurante en Catarroja, Valencia', 'Valentine’s Day menu | Restaurant in Catarroja, Valencia'], [
+    `San Valentín 2027 es domingo, 14 de febrero: abrimos ${VALENTINE_HOURS.es}. Menú por confirmar; mira el de 2026 como referencia y cómo reservar mesa.`,
+    `Valentine’s Day 2027 is Sunday 14 February: lunch ${VALENTINE_HOURS.en}. Menu to be confirmed; see the 2026 menu for reference and how to book.`]),
   page('/postres', ['Postres caseros | Alquería Villa Carmen', 'Homemade desserts | Alqueria Villa Carmen'], ['Consulta la carta de postres de nuestro restaurante en Catarroja.', 'Explore the dessert menu at our restaurant in Catarroja.']),
   page('/vinos', ['Carta de vinos | Alquería Villa Carmen', 'Wine list | Alqueria Villa Carmen'], ['Vinos valencianos y otras denominaciones para acompañar nuestra cocina mediterránea.', 'Valencian wines and other appellations to accompany our Mediterranean cuisine.']),
   page('/cafes', ['Cafés | Alquería Villa Carmen', 'Coffee | Alqueria Villa Carmen'], ['Consulta nuestra selección de cafés para terminar la sobremesa.', 'Explore our coffee selection to finish your meal.']),
