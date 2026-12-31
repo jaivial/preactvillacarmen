@@ -467,6 +467,8 @@ export function Reservas() {
   const [closedLinkISO, setClosedLinkISO] = useState('')
   // Coordination id: special_date_whatsapp_only_v1 - WhatsApp the notice links to.
   const [specialWhatsAppPhone, setSpecialWhatsAppPhone] = useState('')
+  // WhatsApp-only date of a ?date= link; the map above may not reach that far.
+  const [whatsAppLink, setWhatsAppLink] = useState<SpecialDatePublic | null>(null)
   const maxDate = useMemo(() => {
     let furthest = addDaysLocal(today, BOOKING_MAX_DAYS)
     const cap = addDaysLocal(today, SPECIAL_MAX_DAYS)
@@ -857,7 +859,7 @@ export function Reservas() {
   // special date. Forced false otherwise to keep the submit button available
   // on the legacy flow even if the user toggled it before navigating away.
   // Coordination id: special_date_whatsapp_only_v1
-  const whatsAppOnlySelected = Boolean(selectedDate && isWhatsAppOnlySpecialISO(selectedDate, specialDatesMap))
+  const whatsAppOnlySelected = Boolean(selectedDate && (selectedDate === whatsAppLink?.date || isWhatsAppOnlySpecialISO(selectedDate, specialDatesMap)))
   // Coordination id: special_menu_schedule_v1
   const bookingsClosedSelected = Boolean(selectedDate && (selectedDate === closedLinkISO || activeSpecialSummary?.bookings_closed))
   const specialTermsRequired = isSpecialActiveForSelected && Boolean(activeSpecialSummary?.prereserva_enabled)
@@ -1559,8 +1561,10 @@ export function Reservas() {
         const [linkYear, linkMonth] = init.date.split('-').map(Number)
         setViewYear(linkYear)
         setViewMonth0(linkMonth - 1)
-        // Before the selectors show up: a closed date never offers them.
-        if ((await loadSpecialDate(init.date))?.bookings_closed) setClosedLinkISO(init.date)
+        // Before the selectors show up: a closed or WhatsApp-only date never offers them.
+        const linked = await loadSpecialDate(init.date)
+        if (linked?.bookings_closed) setClosedLinkISO(init.date)
+        else if (linked?.whatsapp_only) setWhatsAppLink(linked)
         await loadDateContext(init.date)
         console.log('[checkpoint] reservas_date_deeplink_selected', init.date)
         return
@@ -1576,14 +1580,15 @@ export function Reservas() {
         setStep('date')
         return
       }
-      if (!init.step || init.step === 'date') return
-      // The endpoint 404s for inactive dates, so a payload that parsed at all
-      // is already active; `is_active` is only checked when present.
       // Coordination id: special_date_whatsapp_only_v1 - no web flow to restore.
       if (sd?.whatsapp_only) {
+        setWhatsAppLink(sd)
         setStep('date')
         return
       }
+      if (!init.step || init.step === 'date') return
+      // The endpoint 404s for inactive dates, so a payload that parsed at all
+      // is already active; `is_active` is only checked when present.
       const isSpecialPrereserva = Boolean(sd && sd.is_active !== false && sd.prereserva_enabled)
 
       // Steps that are reachable for this date, in order.
@@ -2385,9 +2390,9 @@ export function Reservas() {
                   </div>
                 ) : whatsAppOnlySelected ? (
                   <SpecialDateWhatsAppNotice
-                    title={specialDatesMap[selectedDate]?.title || text('esta fecha', 'this date')}
+                    title={specialDatesMap[selectedDate]?.title || whatsAppLink?.title || text('esta fecha', 'this date')}
                     dateLabel={dateDisplay}
-                    phone={specialWhatsAppPhone}
+                    phone={specialWhatsAppPhone || whatsAppLink?.whatsapp_phone || ''}
                   />
                 ) : (<>
 
