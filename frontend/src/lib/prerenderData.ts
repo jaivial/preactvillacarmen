@@ -16,6 +16,9 @@ export type PrerenderData = {
   // Coordination id: cafes_page_seo_v1
   cafesSeo?: CafesPageSEO
   redirects: Record<string, string>
+  // Coordination id: special_menu_schedule_v1 - raw payload of a scheduled
+  // special menu, written by the backend in the page it serves.
+  liveMenu?: unknown
 }
 
 const EMPTY_DATA: PrerenderData = { menus: {}, redirects: {} }

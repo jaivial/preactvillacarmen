@@ -327,6 +327,10 @@ export function normalizePublicMenu(value: unknown): PublicMenu {
     special_cta: toPublicMenuSpecialCta(record.special_cta),
     // Coordination id: special_menu_completo_v1
     completo: toBool(record.completo) === true,
+    // Coordination id: special_menu_schedule_v1
+    page_state: (['open', 'full', 'alternative'] as const).find((state) => state === record.page_state),
+    alternative_text: toText(record.alternative_text) || undefined,
+    alternative_text_english: toText(record.alternative_text_english) || undefined,
     // Coordination id: special_menu_visibility_v1
     web_placement: normalizeWebPlacement(record.web_placement),
     menu_public_active: toBool(record.menu_public_active) !== false,

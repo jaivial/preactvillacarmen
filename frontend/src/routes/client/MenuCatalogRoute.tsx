@@ -36,8 +36,8 @@ function MenuLocalLinks() {
         {es ? 'Villa Carmen es una ' : 'Villa Carmen is a '}
         <Link href="/arroces-y-paellas" data-testid="menu-local-rice-link">{es ? 'arrocería en Catarroja' : 'rice restaurant in Catarroja'}</Link>
         {es ? ' y un ' : ' and a '}
-        <Link href="/restaurante-albufera-catarroja" data-testid="menu-local-albufera-link">{es ? 'restaurante junto a la Albufera' : 'restaurant by l’Albufera'}</Link>
-        {es ? ', cerca del puerto de Catarroja.' : ', near Catarroja port.'}
+        <Link href="/restaurante-albufera-catarroja" data-testid="menu-local-albufera-link">{es ? 'restaurante cerca de la Albufera' : 'restaurant near l’Albufera'}</Link>
+        {es ? ' y del puerto de Catarroja.' : ' and Catarroja port.'}
       </p>
     </nav>
   )

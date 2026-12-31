@@ -87,13 +87,20 @@ const menuText = (menu) => `${menu.menu_title || ''} ${menu.slug || ''}`.normali
 const seasonalLegacyMenus = {
   menuNavidad: seasonalMenus.find((menu) => menu.slug === 'menu-navidad-50') || seasonalMenus.find((menu) => menuText(menu).includes('navidad') && !menuText(menu).includes('grupo')),
   menuNochevieja: seasonalMenus.find((menu) => menuText(menu).includes('nochevieja')),
-  // Coordination id: seo_404_cleanup_v1 - the old San Valentin URL follows the
-  // seasonal menu when it is published, 410 otherwise.
   menusanvalentin: seasonalMenus.find((menu) => menuText(menu).includes('valentin')),
 }
 const retiredLegacyPaths = []
+// Coordination id: special_menu_schedule_v1 - the old routes of a celebration
+// survive between seasons: while its menu is not published they redirect to the
+// menus page, and only temporarily, so the route is not lost for next year.
+const temporaryRedirects = []
 for (const [source, menu] of Object.entries({ ...legacyMenus, ...seasonalLegacyMenus })) {
   const path = source === 'DIA' ? '/menudeldia' : source === 'FINDE' ? '/menufindesemana' : `/${source}`
+  if (!menu && source in seasonalLegacyMenus) {
+    temporaryRedirects.push(path, `${path}.php`)
+    redirects[path] = redirects[`${path}.php`] = '/menusdegrupos'
+    continue
+  }
   if (!menu) {
     retiredLegacyPaths.push(path, `${path}.php`)
     continue
@@ -122,6 +129,15 @@ const unavailableItemRoutes = unavailableItemRoutesRaw.map((item) => (
   item.entity_type === 'wine' || renderedMenuPaths.has(item.menu_path) ? item : { ...item, menu_path: todayMenuPath }
 ))
 const pageItemRoutes = [...itemRoutes, ...unavailableItemRoutes]
+// Coordination id: seo_item_suffix_redirects_v1 - "-3" URLs the slug repair
+// published for a while (same dish name plus a numeric suffix) and that left no
+// alias in the registry. 301 only while the dish page exists and the registry
+// says nothing about the old URL; otherwise it stays a clean 404.
+const pageItemPaths = new Set(pageItemRoutes.map((item) => item.path))
+for (const target of ['/platos/calamar-en-tempura-con-alioli-de-miel-y-romero', '/platos/arroz-seco-de-pulpo-y-gambones']) {
+  const source = `${target}-3`
+  if (pageItemPaths.has(target) && !pageItemPaths.has(source) && !redirects[source]) redirects[source] = target
+}
 const unavailableItemPaths = new Set(unavailableItemRoutes.flatMap((item) => [item.path, `/en${item.path}`]))
 const withEnglish = Object.fromEntries(Object.entries(redirects).flatMap(([from, to]) => [[from, to], [`/en${from}`, `/en${to === '/' ? '' : to}`]]))
 const baseData = { menus, sidebar, redirects: withEnglish, itemRoutes: pageItemRoutes, cafesSeo }
@@ -240,6 +256,21 @@ const giftShellData = { ...baseData, menus: {} }
 const giftShellHtml = htmlFor('/tarjetas-regalo', ssr.renderPublicShell('/tarjetas-regalo', giftShellData), '<!--gift-cards-head-->', giftShellData)
 await writeFile(join(dist, 'gift-shell.html'), giftShellHtml)
 
+// Coordination id: special_menu_schedule_v1 - shell of the special menus that
+// have dates. The backend decides the state of the day and fills the tokens
+// (title, description, route) and the content, so the page changes on its date
+// without a new build.
+for (const [lang, prefix] of [['es', ''], ['en', '/en']]) {
+  const path = `${prefix}/menu/__SM_SLUG__`
+  const text = { title: '__SM_NAME__ | __SM_BRAND__', description: '__SM_DESCRIPTION__' }
+  const placeholder = ssr.normalizePublicMenu({
+    id: 0, menu_title: '__SM_NAME__', menu_type: 6, active: true, seo_slug: '__SM_SLUG__',
+    seo_title: text.title, seo_title_english: text.title, seo_description: text.description, seo_description_english: text.description,
+  })
+  const shellBody = ssr.renderPublicShell(path, { ...baseData, menus: { 0: placeholder } })
+  await writeFile(join(dist, `special-menu-shell.${lang}.html`), htmlFor(path, shellBody, ssr.renderHead(path), { ...baseData, menus: {} }))
+}
+
 // Dynamic/private pages still need correct metadata before hydration. Keep
 // their shell at the root; the backend serves it only for manifest app paths.
 const appPaths = routes.flatMap((route) => route.localized ? [route.path, `/en${route.path === '/' ? '' : route.path}`] : [route.path])
@@ -315,6 +346,6 @@ const robots = [
   '',
 ].join('\n')
 await writeFile(join(dist, 'robots.txt'), robots)
-await writeFile(join(dist, 'seo-routes.json'), JSON.stringify({ lastModified: Object.fromEntries(geoEntries.map((entry) => [entry.path, entry.lastModified])), markdownPaths: Object.fromEntries(geoEntries.map((entry) => [entry.path, markdownPath(entry.path)])), redirects: withEnglish, gonePaths: [...new Set([...ssr.GONE_PATHS, ...retiredLegacyPaths, ...(itemRoutesResponse.gone || [])])].flatMap((path) => [path, `/en${path}`]), menuPaths: Object.fromEntries(Object.values(menus).map((menu) => [menu.id, ssr.menuPath(menu)])), groupMenuPaths: Object.fromEntries(groupMenus.filter((menu) => menus[String(menu.id)]).map((menu) => [menu.id, ssr.menuPath(menu)])), appPaths }, null, 2))
+await writeFile(join(dist, 'seo-routes.json'), JSON.stringify({ lastModified: Object.fromEntries(geoEntries.map((entry) => [entry.path, entry.lastModified])), markdownPaths: Object.fromEntries(geoEntries.map((entry) => [entry.path, markdownPath(entry.path)])), redirects: withEnglish, temporaryRedirects: temporaryRedirects.flatMap((path) => [path, `/en${path}`]), gonePaths: [...new Set([...ssr.GONE_PATHS, ...retiredLegacyPaths, ...(itemRoutesResponse.gone || [])])].flatMap((path) => [path, `/en${path}`]), menuPaths: Object.fromEntries(Object.values(menus).map((menu) => [menu.id, ssr.menuPath(menu)])), groupMenuPaths: Object.fromEntries(groupMenus.filter((menu) => menus[String(menu.id)]).map((menu) => [menu.id, ssr.menuPath(menu)])), appPaths }, null, 2))
 console.log(`[prerender] seo_item_persistent_pages_v1 unavailable=${unavailableItemRoutes.length} redirected=${Object.keys(itemRoutesResponse.redirects || {}).length} gone=${(itemRoutesResponse.gone || []).length}`)
 console.log(`[prerender] rendered ${paths.length} pages, ${Object.keys(menus).length} menus, ${indexableGeoEntries.length} sitemap URLs and ${geoEntries.length} Markdown alternatives`)

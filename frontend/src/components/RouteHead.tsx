@@ -21,6 +21,7 @@ export function catalogRoutesFor(menus: Record<string, PublicMenu>): MenuRouteEn
       seo_slug: menu.seo_slug,
       path: menuPath(menu),
       price: menu.price,
+      completo: menu.completo === true,
       faq: { es: menuSEOContent(menu, 'es').faq, en: menuSEOContent(menu, 'en').faq },
       title: {
         es: menu.seo_title?.trim() || `${menu.menu_title} | Alquería Villa Carmen`,
