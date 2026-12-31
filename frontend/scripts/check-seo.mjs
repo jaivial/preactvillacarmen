@@ -22,7 +22,7 @@ async function filesBelow(directory) {
   return out
 }
 const files = await filesBelow(dist)
-const htmlFiles = files.filter((file) => file.endsWith('.html') && !file.endsWith('/gone.html') && !file.endsWith('/gift-shell.html'))
+const htmlFiles = files.filter((file) => file.endsWith('.html') && !file.endsWith('/gone.html') && !file.endsWith('/gift-shell.html') && !/\/special-menu-shell\.(?:es|en)\.html$/.test(file))
 const pages = new Map()
 for (const file of htmlFiles) {
   const rel = relative(dist, file).replaceAll('\\', '/')
@@ -104,6 +104,22 @@ for (const source of ['/menudeldia.php', '/menusdegrupos.php', '/menuNavidad.php
 for (const source of ['/menusanvalentin.php', '/regala.php', '/configuracion.php', '/confpostres.php']) {
   check(routeManifest.gonePaths.includes(source) || !!routeManifest.redirects[source], `${source}: missing explicit 410 or equivalent destination`)
   check(!(routeManifest.gonePaths.includes(source) && routeManifest.redirects[source]), `${source}: cannot be both 410 and redirected`)
+}
+// Coordination id: special_menu_schedule_v1 - an old celebration route is
+// temporary while its menu is out of season, and the shells the backend fills
+// must keep every token it replaces.
+const temporaryRedirects = new Set(routeManifest.temporaryRedirects)
+for (const source of temporaryRedirects) check(!!routeManifest.redirects[source] && /\/menusdegrupos$/.test(routeManifest.redirects[source]), `${source}: temporary redirect without the menus page as destination`)
+for (const [lang, prefix] of [['es', ''], ['en', '/en']]) {
+  const shell = files.includes(join(dist, `special-menu-shell.${lang}.html`)) ? await readFile(join(dist, `special-menu-shell.${lang}.html`), 'utf8') : ''
+  const name = `special-menu-shell.${lang}.html`
+  check(shell.includes(`<html lang="${lang}">`), `${name}: missing or wrong language`)
+  check(shell.includes('<title>__SM_NAME__ | __SM_BRAND__</title>') && one(shell, /<title\b/gi) === 1, `${name}: missing title token`)
+  check(shell.includes('content="__SM_DESCRIPTION__"'), `${name}: missing description token`)
+  check(shell.includes(`<link rel="canonical" href="${origin}${prefix}/menu/__SM_SLUG__"`), `${name}: missing canonical token`)
+  for (const [hreflang, path] of [['es', ''], ['en', '/en'], ['x-default', '']]) check(shell.includes(`hreflang="${hreflang}" href="${origin}${path}/menu/__SM_SLUG__"`), `${name}: missing ${hreflang} alternate`)
+  check(one(shell, /<\/main>/gi) === 1 && one(shell, /<h1\b/gi) === 0, `${name}: main must be empty`)
+  check(!/"@type":"(?:Offer|Product)"/.test(shell), `${name}: must not publish an offer`)
 }
 const groupMenuPaths = routeManifest.groupMenuPaths || {}
 check(Object.keys(groupMenuPaths).length > 0, 'menusdegrupos: no active group-menu SEO routes in manifest')
@@ -242,7 +258,7 @@ const fileFor = (path) => {
 }
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://local').pathname
-  if (routeManifest.redirects[path]) { res.writeHead(301, { Location: routeManifest.redirects[path] }); res.end(); return }
+  if (routeManifest.redirects[path]) { res.writeHead(temporaryRedirects.has(path) ? 302 : 301, { Location: routeManifest.redirects[path] }); res.end(); return }
   const gone = routeManifest.gonePaths.includes(path)
   const file = gone ? join(dist, 'gone.html') : fileFor(path)
   if (!file) { res.writeHead(404, { 'Content-Type': mime['.html'] }); res.end(pages.get('/404').html); return }
@@ -274,7 +290,7 @@ try {
   await request(base, '/datos-busquedas-restaurante', 410, 'text/html')
   await request(base, '/en/datos-busquedas-restaurante', 410, 'text/html')
   for (const [source, target] of Object.entries(routeManifest.redirects)) {
-    const response = await request(base, source, 301)
+    const response = await request(base, source, temporaryRedirects.has(source) ? 302 : 301)
     check(response.headers.get('location') === target, `${source}: Location ${response.headers.get('location')}, expected ${target}`)
   }
   for (const path of sitemapPaths) await request(base, path, 200, 'text/html')
@@ -291,7 +307,7 @@ try {
     await request(live, '/datos-busquedas-restaurante', 410, 'text/html')
     await request(live, '/en/datos-busquedas-restaurante', 410, 'text/html')
     for (const [source, target] of Object.entries(routeManifest.redirects)) {
-      const response = await request(live, source, 301)
+      const response = await request(live, source, temporaryRedirects.has(source) ? 302 : 301)
       check(response.headers.get('location') === target, `${live}${source}: incorrect production Location`)
     }
   }
