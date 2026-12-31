@@ -1,5 +1,6 @@
 import type { EditorialContent } from '../components/EditorialLanding'
 import type { Lang } from './i18n'
+import { VALENTINE_PATH, valentineContent } from './valentineContent'
 
 export const resourceContent: Record<string, Record<Lang, EditorialContent>> = {
   '/guia-arroces-valencianos': {
@@ -84,6 +85,7 @@ export const resourceContent: Record<string, Record<Lang, EditorialContent>> = {
       ],
     },
   },
+  [VALENTINE_PATH]: valentineContent,
   // Coordination id: albufera_local_landing_v1 - local intent "restaurante albufera / puerto de Catarroja".
   '/restaurante-albufera-catarroja': {
     es: {

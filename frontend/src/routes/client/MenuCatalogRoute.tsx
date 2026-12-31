@@ -5,8 +5,10 @@ import { fetchMenuByID, fetchMenuBySlug } from '../../lib/menuApi'
 import { initialMenu, initialMenuBySlug, setPrerenderData, prerenderData } from '../../lib/prerenderData'
 import { menuPath, menuSEOInline } from '../../lib/routes'
 import { MenuTemplateFor } from './menuTemplateFor'
+import { MenuSanValentin } from './MenuSanValentin'
 import { MenuUnavailable } from './MenuUnavailable'
 import { MenuSEOContent } from '../../components/MenuSEOContent'
+import { VALENTINE_PATH } from '../../lib/valentineContent'
 import type { PublicMenu } from '../../lib/types'
 
 type MenuCatalogRouteProps = {
@@ -27,7 +29,7 @@ function checkpoint(name: string, detail?: Record<string, unknown>) {
 
 // Coordination id: home_local_links_v1 - every menu page links the two local
 // landing pages with descriptive anchors (seo-fase-2-revision p.4).
-function MenuLocalLinks() {
+function MenuLocalLinks({ menu }: { menu: PublicMenu }) {
   const { lang } = useI18n()
   const es = lang === 'es'
   return (
@@ -38,6 +40,11 @@ function MenuLocalLinks() {
         {es ? ' y un ' : ' and a '}
         <Link href="/restaurante-albufera-catarroja" data-testid="menu-local-albufera-link">{es ? 'restaurante cerca de la Albufera' : 'restaurant near l’Albufera'}</Link>
         {es ? ' y del puerto de Catarroja.' : ' and Catarroja port.'}
+        {/* Coordination id: valentine_page_v1 */}
+        {menuPath(menu) === VALENTINE_PATH ? null : <>
+          {es ? ' Para el 14 de febrero, consulta el ' : ' For 14 February, see the '}
+          <Link href={VALENTINE_PATH} data-testid="menu-local-valentine-link">{es ? 'menú de San Valentín' : 'Valentine’s Day menu'}</Link>.
+        </>}
       </p>
     </nav>
   )
@@ -92,6 +99,10 @@ export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
     }
   }, [menuId, menuKey, navigate, props.params.menuSlug])
 
+  // Coordination id: valentine_page_v1 - permanent page until a published menu
+  // takes this seo_slug over; the backend serves that menu on the same URL.
+  if (!menu && !props.params.menuSlug && `/menu/${menuKey}` === VALENTINE_PATH) return <MenuSanValentin />
+
   if (menu === undefined) {
     return (
       <div class="page menuPage" data-testid="menu-catalog-page">
@@ -114,5 +125,5 @@ export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
   }
 
   checkpoint('menu_catalog_menu_rendered', { menu_id: menu.id, menu_type: menu.menu_type })
-  return <><MenuTemplateFor menu={menu} />{menuSEOInline(menu) ? null : <MenuSEOContent menu={menu} />}<MenuLocalLinks /></>
+  return <><MenuTemplateFor menu={menu} />{menuSEOInline(menu) ? null : <MenuSEOContent menu={menu} />}<MenuLocalLinks menu={menu} /></>
 }
