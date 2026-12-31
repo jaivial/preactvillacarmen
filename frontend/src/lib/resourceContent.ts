@@ -88,20 +88,20 @@ export const resourceContent: Record<string, Record<Lang, EditorialContent>> = {
   '/restaurante-albufera-catarroja': {
     es: {
       kicker: 'Catarroja · l’Albufera · Valencia',
-      title: 'Dónde comer cerca de l’Albufera desde Catarroja',
-      intro: 'Alquería Villa Carmen es un restaurante de arroces y cocina mediterránea en Catarroja, cerca del Port de Catarroja, una de las entradas al Parque Natural de l’Albufera. Si vienes a pasear por el puerto o a dar una vuelta en barca, puedes terminar la mañana comiendo un arroz entre jardines.',
+      title: 'Dónde comer cerca de la Albufera y el puerto de Catarroja',
+      intro: 'Alquería Villa Carmen es un restaurante de arroces y cocina mediterránea en Catarroja, cerca del puerto de Catarroja (Port de Catarroja), una de las entradas al Parque Natural de l’Albufera. Si vienes a pasear por el puerto o a dar una vuelta en barca, puedes terminar la mañana comiendo un arroz entre jardines.',
       image: 'https://villacarmenmedia.b-cdn.net/1/pictures/menupreviewpictures/1/preview-1787247695442.webp',
       imageAlt: 'Arroz en paellera servido en Alquería Villa Carmen, Catarroja', imageWidth: 1024, imageHeight: 1024,
       imageCaption: 'Fotografía propia de Alquería Villa Carmen: arroz servido en paellera.',
       links: [{ href: '/arroces-y-paellas', label: 'Arroces y paellas' }, { href: '/menu/menu-fin-de-semana', label: 'Menú fin de semana' }, { href: '/contacto', label: 'Ubicación y ruta' }],
       sections: [
-        { heading: 'Del Port de Catarroja a la mesa', body: 'El Port de Catarroja está al final del Camí del Port, dentro del parque natural, y desde allí salen paseos en barca por los canales y el lago. Villa Carmen está en el límite entre Catarroja y Albal, así que es fácil combinar la visita a l’Albufera con la comida sin entrar en Valencia ciudad. Consulta horarios y reservas directamente con los barqueros del puerto; el paseo en barca no está incluido en la reserva del restaurante.' },
+        { heading: 'Del puerto de Catarroja a la mesa', body: 'El puerto de Catarroja está al final del Camí del Port, dentro del parque natural, y desde allí salen paseos en barca por los canales y el lago. Villa Carmen está en el límite entre Catarroja y Albal, así que es fácil combinar la visita a l’Albufera con la comida sin entrar en Valencia ciudad. Consulta horarios y reservas directamente con los barqueros del puerto; el paseo en barca no está incluido en la reserva del restaurante.' },
         { heading: 'Arroces y paella después de l’Albufera', body: 'La cocina de l’Albufera gira alrededor del arroz. En nuestra página de arroces y en el Menú Arrocero publicamos los arroces secos y melosos disponibles, con sus platos, precio y condiciones. La disponibilidad cambia, así que revisa la ficha del menú activo y reserva con antelación, sobre todo en fin de semana.' },
         { heading: 'Cómo planificar el día', checklist: true, items: ['Reserva mesa antes de ir: abrimos de jueves a domingo a mediodía.', 'Si venís en grupo, revisa los menús de grupos y el mínimo de comensales.', 'Consulta los horarios del paseo en barca con los barqueros del puerto.', 'Para llegar, usa la ruta de Google Maps de la página de contacto.'] },
         { heading: 'También para grupos y celebraciones', body: 'Además del comedor tenemos salones y jardines para comidas familiares, comuniones, bautizos, bodas y eventos de empresa. Si estáis organizando una salida en grupo por l’Albufera, pídenos propuesta desde Contacto con la fecha y el número de personas.' },
       ],
       faq: [
-        { question: '¿A qué distancia está el restaurante de l’Albufera?', answer: 'Estamos en Catarroja, junto a Albal, en l’Horta Sud; no en el Port ni en El Palmar. Consulta la ruta en Contacto para conocer el recorrido hasta el restaurante según tu punto de salida.' },
+        { question: '¿A qué distancia está el restaurante de l’Albufera?', answer: 'Estamos en Catarroja, junto a Albal, en l’Horta Sud; no en el puerto ni en El Palmar. Consulta la ruta en Contacto para conocer el recorrido hasta el restaurante según tu punto de salida.' },
         { question: '¿Hace falta reservar?', answer: 'Lo recomendamos, sobre todo en fin de semana y para grupos. Puedes reservar online desde la página de reservas.' },
         { question: '¿Qué horario tenéis?', answer: 'Abrimos de jueves a domingo a mediodía. Consulta el horario actualizado en Contacto; las fechas festivas pueden tener un horario propio.' },
       ],

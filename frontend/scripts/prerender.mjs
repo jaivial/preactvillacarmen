@@ -122,6 +122,15 @@ const unavailableItemRoutes = unavailableItemRoutesRaw.map((item) => (
   item.entity_type === 'wine' || renderedMenuPaths.has(item.menu_path) ? item : { ...item, menu_path: todayMenuPath }
 ))
 const pageItemRoutes = [...itemRoutes, ...unavailableItemRoutes]
+// Coordination id: seo_item_suffix_redirects_v1 - "-3" URLs the slug repair
+// published for a while (same dish name plus a numeric suffix) and that left no
+// alias in the registry. 301 only while the dish page exists and the registry
+// says nothing about the old URL; otherwise it stays a clean 404.
+const pageItemPaths = new Set(pageItemRoutes.map((item) => item.path))
+for (const target of ['/platos/calamar-en-tempura-con-alioli-de-miel-y-romero', '/platos/arroz-seco-de-pulpo-y-gambones']) {
+  const source = `${target}-3`
+  if (pageItemPaths.has(target) && !pageItemPaths.has(source) && !redirects[source]) redirects[source] = target
+}
 const unavailableItemPaths = new Set(unavailableItemRoutes.flatMap((item) => [item.path, `/en${item.path}`]))
 const withEnglish = Object.fromEntries(Object.entries(redirects).flatMap(([from, to]) => [[from, to], [`/en${from}`, `/en${to === '/' ? '' : to}`]]))
 const baseData = { menus, sidebar, redirects: withEnglish, itemRoutes: pageItemRoutes, cafesSeo }
