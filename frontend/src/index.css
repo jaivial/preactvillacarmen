@@ -1626,6 +1626,12 @@ svg {
     padding-top: 0;
 }
 
+/* Coordination id: special_menu_schedule_v1 */
+.specialMenuAlternativeText {
+    max-width: 70ch;
+    white-space: pre-line;
+}
+
 .menuState {
     padding: 22px 0;
     color: var(--muted);

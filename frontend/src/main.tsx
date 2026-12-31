@@ -7,6 +7,8 @@ import { Provider as JotaiProvider } from 'jotai'
 import { startBootLoader } from './lib/bootLoader.ts'
 import { startSmoothAnchorScroll } from './lib/anchorScroll.ts'
 import { stripLanguagePrefix } from './lib/routes.ts'
+import { normalizePublicMenu } from './lib/backendAdapters.ts'
+import { prerenderData, setPrerenderData } from './lib/prerenderData.ts'
 // Side effect: registers the global phone/WhatsApp click tracking on every page.
 import './lib/analytics.ts'
 import '@fontsource/inter/400.css'
@@ -29,6 +31,12 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload()
 })
 const { lang } = stripLanguagePrefix(pathname)
+// Coordination id: special_menu_schedule_v1
+const data = prerenderData()
+if (data.liveMenu) {
+  const menu = normalizePublicMenu(data.liveMenu)
+  setPrerenderData({ ...data, menus: { ...data.menus, [menu.id]: menu }, liveMenu: undefined })
+}
 const container = document.getElementById('app')!
 // The gift card shell is served with a server-rendered body so a crawler never
 // receives an empty <main>. That block is not part of the app tree, so it is

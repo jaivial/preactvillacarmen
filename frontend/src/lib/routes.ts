@@ -104,7 +104,7 @@ export function menuPath(menu: { id: number; slug?: string | null; seo_slug?: st
 }
 
 // Coordination id: menu_seo_content_v1 - faq/price feed the menu FAQPage and Offer schema.
-export type MenuRouteEntry = { id: number; slug: string; seo_slug?: string; title: Record<Language, string>; description: Record<Language, string>; path: string; price?: string; faq?: Record<Language, { question: string; answer: string }[]> }
+export type MenuRouteEntry = { id: number; slug: string; seo_slug?: string; title: Record<Language, string>; description: Record<Language, string>; path: string; price?: string; completo?: boolean; faq?: Record<Language, { question: string; answer: string }[]> }
 // Coordination id: seo_item_routes_v1 - one public route per dish and per wine.
 export type ItemRouteEntry = {
   id: number

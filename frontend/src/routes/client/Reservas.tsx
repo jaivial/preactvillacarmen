@@ -1665,6 +1665,12 @@ export function Reservas() {
       return
     }
 
+    // Coordination id: special_menu_schedule_v1
+    if (iso > todayISO && specialDatesMap[iso]?.bookings_closed) {
+      pushToast('warning', text('Reservas cerradas', 'Bookings closed'), text('Las reservas para esta fecha no están abiertas.', 'Bookings for this date are not open.'))
+      return
+    }
+
     const free = monthAvailability?.[iso]?.freeBookingSeats
     if (typeof free === 'number' && free <= 0) {
       pushToast('error', text('Fecha completa', 'Date fully booked'), text('Lo sentimos, no hay disponibilidad para esta fecha.', 'Sorry, there is no availability for this date.'))

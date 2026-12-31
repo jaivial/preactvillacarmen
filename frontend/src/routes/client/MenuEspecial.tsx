@@ -1,6 +1,7 @@
 import { useMemo } from 'preact/hooks'
 import type { PublicMenu } from '../../lib/types'
 import { useI18n } from '../../lib/i18n'
+import { SpecialMenuAlternative } from './special/SpecialMenuAlternative'
 import { SpecialMenuSimpleTemplate } from './special/SpecialMenuSimpleTemplate'
 
 export function MenuEspecial(props: { menu: PublicMenu; headingLevel?: 'h1' | 'h2' }) {
@@ -21,5 +22,6 @@ export function MenuEspecial(props: { menu: PublicMenu; headingLevel?: 'h1' | 'h
     [props.menu.menu_subtitle, t],
   )
 
+  if (props.menu.page_state === 'alternative') return <SpecialMenuAlternative menu={props.menu} imageUrl={imageUrl} headingLevel={props.headingLevel} />
   return <SpecialMenuSimpleTemplate menu={props.menu} subtitle={subtitle} imageUrl={imageUrl} headingLevel={props.headingLevel} />
 }

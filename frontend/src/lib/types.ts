@@ -215,6 +215,11 @@ export type PublicMenu = MenuPublicSEO & {
   // Coordination id: special_menu_completo_v1 - red "COMPLETO" ribbon when the
   // backoffice flags the special menu as full.
   completo?: boolean
+  // Coordination id: special_menu_schedule_v1 - only on special menus with
+  // dates. "alternative" shows alternative_text instead of the menu.
+  page_state?: 'open' | 'full' | 'alternative'
+  alternative_text?: string
+  alternative_text_english?: string
   // Coordination id: menu_weekday_availability_v1
   // Weekly availability calendar persisted per menu in the backend. The client
   // SDK uses it to know which weekday a booking falls on and which menu is
@@ -631,6 +636,8 @@ export type SpecialDateSummary = {
   prereserva_enabled: boolean
   /** Booked only through WhatsApp. Coordination id: special_date_whatsapp_only_v1 */
   whatsapp_only?: boolean
+  /** Every menu of the day is outside its dates. Coordination id: special_menu_schedule_v1 */
+  bookings_closed?: boolean
   title: string
   max_per_table_enabled: boolean
   max_per_table?: number | null
