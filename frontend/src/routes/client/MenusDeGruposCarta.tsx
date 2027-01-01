@@ -1,7 +1,7 @@
 import { useMemo } from 'preact/hooks'
 import type { PublicMenu } from '../../lib/types'
 import { localized, localizedArray, useI18n } from '../../lib/i18n'
-import { menuBeverageNote } from '../../lib/menuBeverageNote'
+import { groupMenuDrinks } from '../../lib/menuBeverageNote'
 import { AllergensLegend, GroupStyleDishSection, MenuHeroSlider } from './MenuShared'
 import { getMenuViewSections, publicMenuH1 } from './menuPublicHelpers'
 import { MenuSectionTabs } from './MenuSectionTabs'
@@ -18,7 +18,7 @@ export function MenusDeGruposCarta(props: { menu: PublicMenu; headingLevel?: 'h1
     () => localizedArray(props.menu.settings.comments, props.menu.settings.comments_english, lang),
     [lang, props.menu.settings.comments, props.menu.settings.comments_english],
   )
-  const beverage = useMemo(() => menuBeverageNote(props.menu, lang), [lang, props.menu])
+  const beverage = useMemo(() => groupMenuDrinks(props.menu, lang), [lang, props.menu])
 
   return (
     <div class="page menuPage">

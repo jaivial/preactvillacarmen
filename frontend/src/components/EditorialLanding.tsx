@@ -20,8 +20,10 @@ export type EditorialContent = {
   faq: { question: string; answer: string }[]
 }
 
-export function EditorialLanding({ content, children, id }: {
+export function EditorialLanding({ content, children, id, lead }: {
   content: EditorialContent
+  // Block between the hero image and the sections.
+  lead?: preact.ComponentChildren
   children?: preact.ComponentChildren
   id: string
 }) {
@@ -40,6 +42,7 @@ export function EditorialLanding({ content, children, id }: {
         </picture>
         {content.imageCaption ? <figcaption>{content.imageCaption}</figcaption> : null}
       </figure> : null}
+      {lead}
       <div class="container editorial-sections">
         {content.sections.map((section, index) => (
           <section key={`${id}-${index}`} class={section.checklist ? 'editorial-section editorial-section--checklist' : 'editorial-section'}>

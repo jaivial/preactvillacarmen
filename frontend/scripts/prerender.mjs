@@ -21,9 +21,8 @@ const legalSlugs = {
   '/booking-policies': 'booking-policies',
   '/reservas-especiales-politica': 'special-booking-politics',
 }
-const [sidebarResponse, homeResponse, groupResponse, postresResponse, cafesResponse, bebidasResponse, tintoResponse, ...legalResponses] = await Promise.all([
-  getJson('/api/menus/sidebar'), getJson('/api/menus/home'),
-  getJson('/api/menuDeGruposBackend/getActiveMenusForDisplay'), getJson('/api/postres'),
+const [sidebarResponse, homeResponse, postresResponse, cafesResponse, bebidasResponse, tintoResponse, ...legalResponses] = await Promise.all([
+  getJson('/api/menus/sidebar'), getJson('/api/menus/home'), getJson('/api/postres'),
   getJson('/api/comida/cafes?active=1'), getJson('/api/comida/bebidas?active=1'),
   getJson('/api/vinos?tipo=TINTO&include_image=0'),
   ...Object.values(legalSlugs).map((slug) => getJson(`/api/public/legal-page?slug=${slug}`)),
@@ -51,11 +50,13 @@ await Promise.all(sidebar.menus.map(async (item) => {
   if (menu.active && menu.menu_public_active !== false) menus[String(menu.id)] = menu
 }))
 const homeMenus = homeResponse.menus || []
-const groupMenus = (groupResponse.menus || []).map((menu) => ({
-  ...menu,
-  slug: menus[String(menu.id)]?.slug || menu.slug,
-  seo_slug: menus[String(menu.id)]?.seo_slug || menu.seo_slug,
-}))
+// Only seed groups with a published public detail, not the legacy active-only list.
+const groupMenus = sidebar.menus.flatMap(({ id }) => {
+  const menu = menus[String(id)]
+  if (!menu || !ssr.isGroupMenuTypeCode(menu.menu_type)) return []
+  const { slug, seo_slug, menu_title, menu_title_english } = menu
+  return [{ id, slug, seo_slug, menu_title, menu_title_english }]
+})
 const postres = postresResponse.postres || []
 const cafes = cafesResponse.items || []
 const bebidas = bebidasResponse.items || []
@@ -143,7 +144,7 @@ for (const target of ['/platos/calamar-en-tempura-con-alioli-de-miel-y-romero', 
 }
 const unavailableItemPaths = new Set(unavailableItemRoutes.flatMap((item) => [item.path, `/en${item.path}`]))
 const withEnglish = Object.fromEntries(Object.entries(redirects).flatMap(([from, to]) => [[from, to], [`/en${from}`, `/en${to === '/' ? '' : to}`]]))
-const baseData = { menus, sidebar, redirects: withEnglish, itemRoutes: pageItemRoutes, cafesSeo }
+const baseData = { menus, sidebar, redirects: withEnglish, itemRoutes: pageItemRoutes, cafesSeo, groupMenuFrom: ssr.groupMenuFrom(groupMenus, menus) }
 const foodActive = { '/postres': sidebar.postres_page_active, '/vinos': sidebar.vinos_page_active, '/cafes': sidebar.cafe_page_active, '/bebidas': sidebar.bebidas_page_active }
 const routes = ssr.PUBLIC_ROUTES.filter((route) => foodActive[route.path] !== false)
 const editorialPaths = routes.filter((route) => route.prerender).flatMap((route) => route.localized ? [route.path, `/en${route.path === '/' ? '' : route.path}`] : [route.path])
@@ -151,6 +152,8 @@ const menuPaths = Object.values(menus).flatMap((menu) => {
   const path = ssr.menuPath(menu)
   return [path, `/en${path}`]
 })
+// Coordination id: group_menu_reference_v1 - communions and christenings show them.
+const activeGroupMenus = Object.fromEntries(groupMenus.map(({ id }) => [id, menus[String(id)]]))
 // Coordination id: seo_item_routes_v1 - one page per dish and per wine.
 const itemPaths = pageItemRoutes.flatMap((item) => [item.path, `/en${item.path}`])
 const paths = [...new Set([...editorialPaths, ...menuPaths, ...itemPaths])]
@@ -162,6 +165,7 @@ const gitDate = (file) => {
   try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', `frontend/${file}`], { cwd: repository, encoding: 'utf8' }).trim() }
   catch { return '' }
 }
+// Weddings, birthdays and company events share their files: only the map dates them.
 const editorialFiles = new Map([
   ['/', 'src/routes/client/Home.tsx'],
   ['/contacto', 'src/routes/client/Contacto.tsx'],
@@ -171,11 +175,8 @@ const editorialFiles = new Map([
   ['/restaurante-albufera-catarroja', 'src/lib/resourceContent.ts'],
   [ssr.VALENTINE_PATH, 'src/lib/valentineContent.ts'],
   ['/eventos', 'src/routes/client/Eventos.tsx'],
-  ['/bodas', 'src/routes/client/CelebrationLanding.tsx'],
-  ['/comuniones', 'src/routes/client/CelebrationLanding.tsx'],
-  ['/bautizos', 'src/lib/celebrationContent.ts'],
-  ['/eventos-empresa', 'src/lib/celebrationContent.ts'],
-  ['/cumpleanos', 'src/lib/celebrationContent.ts'],
+  ['/comuniones', 'src/lib/familyCelebrationContent.ts'],
+  ['/bautizos', 'src/lib/familyCelebrationContent.ts'],
   ['/menusdegrupos', 'src/routes/client/GroupLanding.tsx'],
   ['/postres', 'src/routes/client/Postres.tsx'],
   ['/cafes', 'src/routes/client/Cafes.tsx'],
@@ -224,13 +225,14 @@ for (const path of paths) {
   const bare = barePath(path)
   const menu = Object.values(menus).find((item) => ssr.menuPath(item) === bare)
   const isGroup = bare === '/menusdegrupos'
+  const isFamily = bare === '/comuniones' || bare === '/bautizos'
   const legalSlug = legalSlugs[bare]
   const pageData = {
     ...baseData,
     // Special menus also embed the other seasonal menus so special_menu_practical_v1 can link them.
-    menus: menu ? (seasonalMenus.includes(menu) ? Object.fromEntries(seasonalMenus.map((item) => [item.id, item])) : { [menu.id]: menu }) : isGroup || bare === '/arroces-y-paellas' || bare === '/guia-arroces-valencianos' ? menus : {},
+    menus: menu ? (seasonalMenus.includes(menu) ? Object.fromEntries(seasonalMenus.map((item) => [item.id, item])) : { [menu.id]: menu }) : bare === '/arroces-y-paellas' || bare === '/guia-arroces-valencianos' ? menus : isGroup || isFamily ? activeGroupMenus : {},
     homeMenus: bare === '/' ? homeMenus : undefined,
-    groupMenus: isGroup ? groupMenus : undefined,
+    groupMenus: isGroup || isFamily ? groupMenus : undefined,
     postres: bare === '/postres' ? postres : undefined,
     cafes: bare === '/cafes' ? cafes : undefined,
     bebidas: bare === '/bebidas' ? bebidas : undefined,

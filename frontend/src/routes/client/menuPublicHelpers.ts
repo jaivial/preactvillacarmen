@@ -256,3 +256,9 @@ export function formatMenuPrice(priceRaw: string): string {
   if (!Number.isFinite(parsed)) return String(priceRaw || '').trim()
   return parsed % 1 === 0 ? String(parsed.toFixed(0)) : parsed.toFixed(2)
 }
+
+// Non-breaking space: the amount and its sign never split across lines.
+export function euros(price: string | number, lang: 'es' | 'en'): string {
+  const value = formatMenuPrice(String(price))
+  return lang === 'es' ? `${value.replace('.', ',')}\u00a0€` : `€${value}`
+}
