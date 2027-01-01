@@ -93,18 +93,35 @@ export function useGroupMenus(enabled = true): GroupMenuSummary[] | null | undef
         void refresh()
       }, 50)
     }
-    const events = typeof EventSource === 'undefined' ? undefined : new EventSource(`${GROUP_MENU_API}/events`)
-    // Fall back once when the stream is unavailable; native EventSource reconnects.
-    initialFallback = window.setTimeout(queueRefresh, events ? 2_000 : 0)
-    events?.addEventListener('error', () => {
-      if (initialFallback !== undefined) queueRefresh()
-    }, { once: true })
-    events?.addEventListener('open', queueRefresh)
-    events?.addEventListener('invalidate', queueRefresh)
+    let events: EventSource | undefined
+    let reconnect: number | undefined
+    let retryDelay = 3_000
+    const connect = () => {
+      const stream = new EventSource(`${GROUP_MENU_API}/events`)
+      events = stream
+      stream.addEventListener('open', () => {
+        retryDelay = 3_000
+        queueRefresh()
+      })
+      stream.addEventListener('invalidate', queueRefresh)
+      stream.addEventListener('error', () => {
+        if (stopped) return
+        if (initialFallback !== undefined) queueRefresh()
+        // HTTP errors can close EventSource permanently; leave native retries alone.
+        if (stream.readyState !== EventSource.CLOSED) return
+        stream.close()
+        reconnect = window.setTimeout(connect, retryDelay)
+        retryDelay = Math.min(retryDelay * 2, 30_000)
+      })
+    }
+    const supportsEvents = typeof EventSource !== 'undefined'
+    initialFallback = window.setTimeout(queueRefresh, supportsEvents ? 2_000 : 0)
+    if (supportsEvents) connect()
     return () => {
       stopped = true
       window.clearTimeout(initialFallback)
       window.clearTimeout(scheduled)
+      window.clearTimeout(reconnect)
       events?.close()
       inFlight?.abort()
     }
