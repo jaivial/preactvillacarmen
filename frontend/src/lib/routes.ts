@@ -1,4 +1,5 @@
 import { prerenderData } from './prerenderData'
+import { euros, type GroupMenuFrom } from './groupMenus'
 import { VALENTINE_HOURS, VALENTINE_PATH } from './valentineContent'
 export const SITE_ORIGIN = 'https://www.alqueriavillacarmen.com'
 export const SOCIAL_IMAGE = 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_4.webp'
@@ -38,15 +39,14 @@ export const PUBLIC_ROUTES: RouteMetadata[] = [
     'Valencian paella made to order, arroz a banda, senyoret and creamy rice, and fideuá, for two or more. Open Thursday to Sunday for lunch. Book a table.']),
   page('/eventos', ['Salones para celebraciones en Catarroja | Villa Carmen', 'Celebration venue in Catarroja | Villa Carmen'], ['Salones y jardines en una alquería de Catarroja para celebraciones: bodas, comuniones, bautizos, cumpleaños y eventos de empresa. Pide tu propuesta.', 'Rooms and gardens in a Catarroja alqueria for celebrations: weddings, communions, christenings, birthdays and company events. Request a proposal.']),
   page('/bodas', ['Bodas en Catarroja, cerca de Valencia | Villa Carmen', 'Weddings in Catarroja: rooms and gardens | Villa Carmen'], ['Descubre Villa Carmen para tu boda en Catarroja, cerca de Valencia. Conoce los espacios y solicita una visita y una propuesta para vuestra fecha.', 'Rooms, gardens, cuisine and personal planning for weddings in Catarroja, Valencia.']),
-  page('/comuniones', ['Comuniones en Catarroja, cerca de Valencia | Villa Carmen', 'Communion restaurant in Catarroja | Villa Carmen'], ['Celebra una comunión en Villa Carmen, Catarroja, cerca de Valencia. Conoce salones y jardines y pide una propuesta con menú, espacio y condiciones.', 'Communion celebrations with rooms, gardens and family menus in Catarroja.']),
-  page('/bautizos', ['Bautizos en Catarroja, cerca de Valencia | Villa Carmen', 'Christening restaurant near Valencia | Villa Carmen'], ['Una comida familiar para celebrar un bautizo en Catarroja. Conoce Villa Carmen y pide una propuesta con fecha, adultos, niños y horario de la ceremonia.', 'Celebrate a christening with a family lunch in Catarroja, near Valencia. Request a proposal for your date, adults, children and ceremony time.']),
+  page('/comuniones', ['Comuniones cerca de Valencia: menús y salones | Villa Carmen', 'Communion lunches near Valencia: menus and rooms | Villa Carmen'], ['Menús de grupo para la comida de comunión, salones y jardines en Catarroja, cerca de Valencia. Consulta los platos y pide tu propuesta.', 'Group menus for your communion lunch, rooms and gardens in Catarroja, near Valencia. See the dishes and request your proposal.']),
+  page('/bautizos', ['Bautizos cerca de Valencia: menús y comida familiar | Villa Carmen', 'Christening lunches near Valencia: family menus | Villa Carmen'], ['Menús de grupo para la comida de bautizo, a mediodía y después de la ceremonia, en Catarroja, cerca de Valencia. Pide tu propuesta.', 'Group menus for your christening lunch after the ceremony in Catarroja, near Valencia. Request your proposal.']),
   // Coordination id: birthday_landing_v1 - last target search without its own page.
   page('/cumpleanos', ['Celebrar un cumpleaños en Catarroja | Villa Carmen', 'Birthday celebrations in Catarroja | Villa Carmen'], ['Celebra tu cumpleaños en Villa Carmen, Catarroja, cerca de Valencia: menús de grupo desde 6 personas, salones y jardines. Pide tu propuesta o reserva mesa.', 'Celebrate a birthday at Villa Carmen in Catarroja, near Valencia: group menus from 6 people, rooms and gardens. Request a proposal or book a table.']),
   page('/eventos-empresa', ['Comidas de empresa en Catarroja, Valencia | Villa Carmen', 'Company lunches in Catarroja, Valencia | Villa Carmen'], ['Organiza una comida de empresa en Villa Carmen, Catarroja. Consulta menús y espacios y solicita una propuesta con fecha, asistentes y necesidades.', 'Plan a company lunch in Catarroja, near Valencia. Explore menus and rooms, then request a proposal for your date, guests and needs.']),
   page('/guia-arroces-valencianos', ['Guía de arroces valencianos | Villa Carmen', 'Guide to Valencian rice dishes | Villa Carmen'], ['Guía práctica para entender los arroces secos y melosos, la paella valenciana y cómo elegir y reservar en Catarroja.', 'A practical guide to dry and creamy rice, Valencian paella and choosing and booking a meal in Catarroja.']),
   page('/checklist-celebraciones', ['Checklist para bodas y celebraciones | Villa Carmen', 'Wedding and celebration checklist | Villa Carmen'], ['Checklist práctica para organizar una boda, comunión o evento: invitados, menú, alérgenos, espacios, horarios y confirmaciones.', 'A practical wedding, communion and event checklist: guests, menu, allergens, spaces, timings and confirmations.']),
-  // Coordination id: seo_ctr_titles_v1 - position ~11, CTR 1 %: price/minimum and a clear action.
-  page('/menusdegrupos', ['Menús de grupo en Catarroja desde 6 personas | Villa Carmen', 'Group menus in Catarroja from 6 people | Villa Carmen'], ['Menús cerrados para grupos, comidas familiares y de empresa cerca de Valencia: platos, precio por persona, bebidas y condiciones. Elige tu menú y reserva.', 'Set menus for groups, family and company meals near Valencia: dishes, price per person, drinks and conditions. Choose your menu and book.']),
+  page('/menusdegrupos', ['Menús de grupo en Catarroja, Valencia | Villa Carmen', 'Group menus in Catarroja, Valencia | Villa Carmen'], ['Compara los menús para grupos de Villa Carmen en Catarroja, cerca de Valencia: platos principales, bebidas y suplementos. Pide tu propuesta.', 'Compare Villa Carmen’s group menus in Catarroja, near Valencia: main courses, drinks and supplements. Request your proposal.']),
   // Coordination id: seo_ctr_titles_v2 - "puerto" and "cerca": the restaurant is near the port, not at it. Lunch only: do not promise dinners.
   page('/restaurante-albufera-catarroja', ['Restaurante cerca de la Albufera y el puerto de Catarroja | Villa Carmen', 'Restaurant near l’Albufera and Catarroja port | Villa Carmen'], ['Come arroces secos y melosos entre jardines, cerca del puerto de Catarroja y la Albufera. Abrimos de jueves a domingo a mediodía. Mira los menús y reserva.', 'Dry and creamy rice dishes among the gardens, near Catarroja port and l’Albufera. Open Thursday to Sunday for lunch. Check the menus and book a table.']),
   // Coordination id: valentine_page_v1 - no price here while the 2027 menu is not confirmed.
@@ -194,9 +194,49 @@ export function routeMetadata(pathname: string, menus: MenuRouteEntry[] = [], it
   return { ...page(normalized, ['Página no encontrada | Villa Carmen', 'Page not found | Villa Carmen'], ['La página solicitada no está disponible.', 'The requested page is not available.'], { indexable: false, prerender: false, localized: false }), canonicalPath: localizedPath(normalized, lang) }
 }
 
+// Coordination id: group_menu_reference_v1 - head of the pages that quote the
+// cheapest active group menu. The figure is read from the catalog in every build
+// and again in the browser; without it the plain titles of PUBLIC_ROUTES stay.
+const people = (minimum: number, es: string, en: string) => minimum > 1 ? { es: es.replace('#', String(minimum)), en: en.replace('#', String(minimum)) } : { es: '', en: '' }
+const groupMenuHeads: Record<string, (from: GroupMenuFrom) => Pick<RouteMetadata, 'title' | 'description'>> = {
+  '/comuniones': ({ price, minimum }) => {
+    const group = people(minimum, ', a partir de # personas', ', for # people or more')
+    return {
+      title: { es: `Comuniones cerca de Valencia: menú de grupo desde ${euros(price, 'es')} | Villa Carmen`, en: `Communion lunch near Valencia: group menus from ${euros(price, 'en')} | Villa Carmen` },
+      description: {
+        es: `Para la comunión, menú de grupo desde ${euros(price, 'es')} por persona${group.es}. Consulta platos, bebidas y salones en Catarroja y pide tu propuesta.`,
+        en: `Group menus for your communion lunch from ${euros(price, 'en')} per person${group.en}. See the dishes, drinks and rooms in Catarroja and request a proposal.`,
+      },
+    }
+  },
+  '/bautizos': ({ price, minimum }) => {
+    const group = people(minimum, ' y # comensales', ' for # or more')
+    return {
+      title: { es: `Bautizos cerca de Valencia: menú de grupo desde ${euros(price, 'es')} | Villa Carmen`, en: `Christening lunch near Valencia: group menus from ${euros(price, 'en')} | Villa Carmen` },
+      description: {
+        es: `¿Qué menú elegir para un bautizo? Menús de grupo desde ${euros(price, 'es')} por persona${group.es}, a mediodía, tras la ceremonia, en Catarroja. Pide tu propuesta.`,
+        en: `Lunch after the christening with group menus from ${euros(price, 'en')} per person${group.en}, in Catarroja, near Valencia. Compare dishes and request a proposal.`,
+      },
+    }
+  },
+  '/menusdegrupos': ({ price, minimum }) => {
+    const group = people(minimum, ', a partir de # personas', ', for # people or more')
+    return {
+      title: { es: `Menús de grupo desde ${euros(price, 'es')} en Catarroja, Valencia | Villa Carmen`, en: `Group menus from ${euros(price, 'en')} in Catarroja, Valencia | Villa Carmen` },
+      description: {
+        es: `Menús para grupos desde ${euros(price, 'es')} por persona${group.es}, cerca de Valencia. Compara platos principales, bebidas y suplementos y pide tu propuesta.`,
+        en: `Menus for groups from ${euros(price, 'en')} per person${group.en}, near Valencia. Compare main courses, drinks and supplements, then request a proposal.`,
+      },
+    }
+  },
+}
+
 // Coordination id: cafes_page_seo_v1 - title/description set in the backoffice
 // (/app/comida/cafes > Configuración) replace the defaults; empty keeps them.
 function withPageSEO(route: RouteMetadata): RouteMetadata {
+  const from = prerenderData().groupMenuFrom
+  const priced = from && groupMenuHeads[route.path]?.(from)
+  if (priced) return { ...route, ...priced }
   const seo = route.path === '/cafes' ? prerenderData().cafesSeo : undefined
   if (!seo) return route
   const pick = (value: string | undefined, fallback: string) => value?.trim() || fallback

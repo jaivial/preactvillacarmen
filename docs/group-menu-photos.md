@@ -1,6 +1,6 @@
 # Group menu card photographs
 
-The active group-menu cards use local WebP/JPEG derivatives (480, 800 and 1200 px wide, 4:3 crop). Alternative text in `GroupLanding.tsx` is available in Spanish and English.
+The active group-menu cards use local WebP/JPEG derivatives (480, 800 and 1200 px wide, 4:3 crop). Alternative text in `src/components/GroupMenuCards.tsx` is available in Spanish and English.
 
 | Card | Original source (verified HTTP 200) | Licence / ownership | Local asset prefix |
 | --- | --- | --- | --- |

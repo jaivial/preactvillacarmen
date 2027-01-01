@@ -143,7 +143,7 @@ for (const target of ['/platos/calamar-en-tempura-con-alioli-de-miel-y-romero', 
 }
 const unavailableItemPaths = new Set(unavailableItemRoutes.flatMap((item) => [item.path, `/en${item.path}`]))
 const withEnglish = Object.fromEntries(Object.entries(redirects).flatMap(([from, to]) => [[from, to], [`/en${from}`, `/en${to === '/' ? '' : to}`]]))
-const baseData = { menus, sidebar, redirects: withEnglish, itemRoutes: pageItemRoutes, cafesSeo }
+const baseData = { menus, sidebar, redirects: withEnglish, itemRoutes: pageItemRoutes, cafesSeo, groupMenuFrom: ssr.groupMenuFrom(groupMenus, menus) }
 const foodActive = { '/postres': sidebar.postres_page_active, '/vinos': sidebar.vinos_page_active, '/cafes': sidebar.cafe_page_active, '/bebidas': sidebar.bebidas_page_active }
 const routes = ssr.PUBLIC_ROUTES.filter((route) => foodActive[route.path] !== false)
 const editorialPaths = routes.filter((route) => route.prerender).flatMap((route) => route.localized ? [route.path, `/en${route.path === '/' ? '' : route.path}`] : [route.path])
@@ -151,6 +151,8 @@ const menuPaths = Object.values(menus).flatMap((menu) => {
   const path = ssr.menuPath(menu)
   return [path, `/en${path}`]
 })
+// Coordination id: group_menu_reference_v1 - communions and christenings show them.
+const activeGroupMenus = Object.fromEntries(groupMenus.filter((menu) => menus[String(menu.id)]).map((menu) => [menu.id, menus[String(menu.id)]]))
 // Coordination id: seo_item_routes_v1 - one page per dish and per wine.
 const itemPaths = pageItemRoutes.flatMap((item) => [item.path, `/en${item.path}`])
 const paths = [...new Set([...editorialPaths, ...menuPaths, ...itemPaths])]
@@ -172,8 +174,8 @@ const editorialFiles = new Map([
   [ssr.VALENTINE_PATH, 'src/lib/valentineContent.ts'],
   ['/eventos', 'src/routes/client/Eventos.tsx'],
   ['/bodas', 'src/routes/client/CelebrationLanding.tsx'],
-  ['/comuniones', 'src/routes/client/CelebrationLanding.tsx'],
-  ['/bautizos', 'src/lib/celebrationContent.ts'],
+  ['/comuniones', 'src/lib/familyCelebrationContent.ts'],
+  ['/bautizos', 'src/lib/familyCelebrationContent.ts'],
   ['/eventos-empresa', 'src/lib/celebrationContent.ts'],
   ['/cumpleanos', 'src/lib/celebrationContent.ts'],
   ['/menusdegrupos', 'src/routes/client/GroupLanding.tsx'],
@@ -224,13 +226,14 @@ for (const path of paths) {
   const bare = barePath(path)
   const menu = Object.values(menus).find((item) => ssr.menuPath(item) === bare)
   const isGroup = bare === '/menusdegrupos'
+  const isFamily = bare === '/comuniones' || bare === '/bautizos'
   const legalSlug = legalSlugs[bare]
   const pageData = {
     ...baseData,
     // Special menus also embed the other seasonal menus so special_menu_practical_v1 can link them.
-    menus: menu ? (seasonalMenus.includes(menu) ? Object.fromEntries(seasonalMenus.map((item) => [item.id, item])) : { [menu.id]: menu }) : isGroup || bare === '/arroces-y-paellas' || bare === '/guia-arroces-valencianos' ? menus : {},
+    menus: menu ? (seasonalMenus.includes(menu) ? Object.fromEntries(seasonalMenus.map((item) => [item.id, item])) : { [menu.id]: menu }) : isGroup || bare === '/arroces-y-paellas' || bare === '/guia-arroces-valencianos' ? menus : isFamily ? activeGroupMenus : {},
     homeMenus: bare === '/' ? homeMenus : undefined,
-    groupMenus: isGroup ? groupMenus : undefined,
+    groupMenus: isGroup || isFamily ? groupMenus : undefined,
     postres: bare === '/postres' ? postres : undefined,
     cafes: bare === '/cafes' ? cafes : undefined,
     bebidas: bare === '/bebidas' ? bebidas : undefined,

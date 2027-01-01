@@ -1,10 +1,13 @@
 import type { CafesPageSEO, ComidaItem, Dish, GroupMenuDisplay, HomeMenu, LegalPage, LegalPageSlug, PublicMenu, SeoItemRoute, Vino } from './types'
 import type { MenuSidebarData } from './menuApi'
+import type { GroupMenuFrom } from './groupMenus'
 
 export type PrerenderData = {
   menus: Record<string, PublicMenu>
   homeMenus?: HomeMenu[]
   groupMenus?: GroupMenuDisplay[]
+  // Coordination id: group_menu_reference_v1 - on every page: titles need it.
+  groupMenuFrom?: GroupMenuFrom
   sidebar?: MenuSidebarData
   postres?: Dish[]
   vinos?: Record<string, Vino[]>
