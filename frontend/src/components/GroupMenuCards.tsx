@@ -1,9 +1,10 @@
 import { Link } from 'wouter-preact'
-import { groupMenuCourses, euros } from '../lib/groupMenus'
+import { groupMenuCourses, priceValue } from '../lib/groupMenus'
 import { localized, useI18n } from '../lib/i18n'
 import { groupMenuDrinks } from '../lib/menuBeverageNote'
 import { initialMenu } from '../lib/prerenderData'
 import { menuPath } from '../lib/routes'
+import { euros } from '../routes/client/menuPublicHelpers'
 import type { GroupMenuDisplay } from '../lib/types'
 import './DiscoveryCard.css'
 
@@ -61,7 +62,7 @@ export function GroupMenuCards({ menus, mains, testId }: { menus: GroupMenuDispl
       </picture></span>
       <div class="discovery-card__body">
         <h3 class="discovery-card__title">{title}</h3>
-        {menu && Number(menu.price) > 0 ? <p class="group-menu-card__price" data-testid={`${id}-price`}>
+        {menu && priceValue(menu) > 0 ? <p class="group-menu-card__price" data-testid={`${id}-price`}>
           <strong>{euros(menu.price, lang)}</strong> {es ? 'por persona' : 'per person'}{minimum > 1 ? (es ? ` · mínimo ${minimum} personas` : ` · minimum ${minimum} people`) : ''}
         </p> : null}
         {menu ? <dl class="group-menu-card__courses" data-testid={`${id}-courses`}>

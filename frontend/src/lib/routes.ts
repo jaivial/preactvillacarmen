@@ -1,5 +1,6 @@
 import { prerenderData } from './prerenderData'
-import { euros, type GroupMenuFrom } from './groupMenus'
+import { euros } from '../routes/client/menuPublicHelpers'
+import { partyFrom, type GroupMenuFrom } from './groupMenus'
 import { VALENTINE_PATH } from './valentineContent'
 export const SITE_ORIGIN = 'https://www.alqueriavillacarmen.com'
 export const SOCIAL_IMAGE = 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_4.webp'
@@ -197,38 +198,29 @@ export function routeMetadata(pathname: string, menus: MenuRouteEntry[] = [], it
 // Coordination id: group_menu_reference_v1 - head of the pages that quote the
 // cheapest active group menu. The figure is read from the catalog in every build
 // and again in the browser; without it the plain titles of PUBLIC_ROUTES stay.
-const people = (minimum: number, es: string, en: string) => minimum > 1 ? { es: es.replace('#', String(minimum)), en: en.replace('#', String(minimum)) } : { es: '', en: '' }
+// Communions and christenings leave the brand out so the price is not cut off.
 const groupMenuHeads: Record<string, (from: GroupMenuFrom) => Pick<RouteMetadata, 'title' | 'description'>> = {
-  '/comuniones': ({ price, minimum }) => {
-    const group = people(minimum, ', a partir de # personas', ', for # people or more')
-    return {
-      title: { es: `Comuniones cerca de Valencia: menú de grupo desde ${euros(price, 'es')} | Villa Carmen`, en: `Communion lunch near Valencia: group menus from ${euros(price, 'en')} | Villa Carmen` },
-      description: {
-        es: `Para la comunión, menú de grupo desde ${euros(price, 'es')} por persona${group.es}. Consulta platos, bebidas y salones en Catarroja y pide tu propuesta.`,
-        en: `Group menus for your communion lunch from ${euros(price, 'en')} per person${group.en}. See the dishes, drinks and rooms in Catarroja and request a proposal.`,
-      },
-    }
-  },
-  '/bautizos': ({ price, minimum }) => {
-    const group = people(minimum, ' y # comensales', ' for # or more')
-    return {
-      title: { es: `Bautizos cerca de Valencia: menú de grupo desde ${euros(price, 'es')} | Villa Carmen`, en: `Christening lunch near Valencia: group menus from ${euros(price, 'en')} | Villa Carmen` },
-      description: {
-        es: `¿Qué menú elegir para un bautizo? Menús de grupo desde ${euros(price, 'es')} por persona${group.es}, a mediodía, tras la ceremonia, en Catarroja. Pide tu propuesta.`,
-        en: `Lunch after the christening with group menus from ${euros(price, 'en')} per person${group.en}, in Catarroja, near Valencia. Compare dishes and request a proposal.`,
-      },
-    }
-  },
-  '/menusdegrupos': ({ price, minimum }) => {
-    const group = people(minimum, ', a partir de # personas', ', for # people or more')
-    return {
-      title: { es: `Menús de grupo desde ${euros(price, 'es')} en Catarroja, Valencia | Villa Carmen`, en: `Group menus from ${euros(price, 'en')} in Catarroja, Valencia | Villa Carmen` },
-      description: {
-        es: `Menús para grupos desde ${euros(price, 'es')} por persona${group.es}, cerca de Valencia. Compara platos principales, bebidas y suplementos y pide tu propuesta.`,
-        en: `Menus for groups from ${euros(price, 'en')} per person${group.en}, near Valencia. Compare main courses, drinks and supplements, then request a proposal.`,
-      },
-    }
-  },
+  '/comuniones': ({ price, minimum }) => ({
+    title: { es: `Comuniones cerca de Valencia: menú de grupo desde ${euros(price, 'es')}`, en: `Communion lunch near Valencia: group menus from ${euros(price, 'en')}` },
+    description: {
+      es: `Menús de grupo para la comunión desde ${euros(price, 'es')} por persona${partyFrom(minimum, 'es')}. Consulta platos, bebidas y salones en Catarroja y pide tu propuesta.`,
+      en: `Group menus for your communion lunch from ${euros(price, 'en')} per person${partyFrom(minimum, 'en')}. See the dishes, drinks and rooms in Catarroja and request a proposal.`,
+    },
+  }),
+  '/bautizos': ({ price, minimum }) => ({
+    title: { es: `Bautizos cerca de Valencia: menú de grupo desde ${euros(price, 'es')}`, en: `Christening lunch near Valencia: group menus from ${euros(price, 'en')}` },
+    description: {
+      es: `Comida de bautizo en Catarroja con menús de grupo desde ${euros(price, 'es')} por persona${partyFrom(minimum, 'es')}. Ven tras la ceremonia y pide tu propuesta.`,
+      en: `Christening lunch in Catarroja with group menus from ${euros(price, 'en')} per person${partyFrom(minimum, 'en')}. Come after the ceremony and request a proposal.`,
+    },
+  }),
+  '/menusdegrupos': ({ price, minimum }) => ({
+    title: { es: `Menús de grupo desde ${euros(price, 'es')} en Catarroja, Valencia | Villa Carmen`, en: `Group menus from ${euros(price, 'en')} in Catarroja, Valencia | Villa Carmen` },
+    description: {
+      es: `Menús para grupos desde ${euros(price, 'es')} por persona${partyFrom(minimum, 'es')}, cerca de Valencia. Compara platos principales, bebidas y suplementos y pide tu propuesta.`,
+      en: `Menus for groups from ${euros(price, 'en')} per person${partyFrom(minimum, 'en')}, near Valencia. Compare main courses, drinks and supplements, then request a proposal.`,
+    },
+  }),
 }
 
 // Coordination id: cafes_page_seo_v1 - title/description set in the backoffice

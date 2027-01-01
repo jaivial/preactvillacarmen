@@ -1,4 +1,4 @@
-import { euros } from './groupMenus'
+import { euros } from '../routes/client/menuPublicHelpers'
 import type { PublicMenu, PublicBeverageOption } from './types'
 
 /**
@@ -51,6 +51,10 @@ function selectedBeverageNames(options: PublicBeverageOption[] | undefined): str
     .filter(Boolean)
 }
 
+export function drinksChargedApart(menu: PublicMenu): boolean {
+  return normalizeBeverageType(menu.settings.beverage?.type) !== 'ilimitada' || Number(menu.settings.beverage?.price_per_person) > 0
+}
+
 // Default drinks of the backoffice; custom ones keep the name they were given.
 const DRINK_NAMES: Record<string, Record<BeverageNoteLang, string>> = {
   agua: { es: 'agua', en: 'water' },
@@ -61,7 +65,7 @@ const DRINK_NAMES: Record<string, Record<BeverageNoteLang, string>> = {
 
 /**
  * Drinks of a closed group menu in one sentence, with the price of the
- * unlimited option. Coordination id: group_menu_reference_v1
+ * unlimited option, which the menu pages offer for the whole table. Coordination id: group_menu_reference_v1
  */
 export function groupMenuDrinks(menu: PublicMenu, lang: BeverageNoteLang): string {
   const es = lang === 'es'
@@ -69,7 +73,7 @@ export function groupMenuDrinks(menu: PublicMenu, lang: BeverageNoteLang): strin
   if (type === 'no_incluida') return es ? 'No incluidas.' : 'Not included.'
   const names = selectedBeverageNames(menu.settings.beverage_options).map((name) => DRINK_NAMES[name.toLowerCase()]?.[lang] || name)
   const price = Number(menu.settings.beverage?.price_per_person)
-  const extra = price > 0 ? (es ? ` por ${euros(price, lang)} más por persona` : ` for ${euros(price, lang)} more per person`) : ''
+  const extra = price > 0 ? (es ? ` por ${euros(price, lang)} más por persona, a mesa completa` : ` for ${euros(price, lang)} more per person, for the whole table`) : ''
   const list = names.length ? `: ${names.join(', ')}` : ''
   return type === 'ilimitada'
     ? `${es ? 'Bebida ilimitada' : 'Unlimited drinks'}${extra}${list}.`

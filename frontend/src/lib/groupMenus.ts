@@ -1,15 +1,18 @@
-import { getMenuViewSections, formatMenuPrice } from '../routes/client/menuPublicHelpers'
+import { euros, formatMenuPrice, getMenuViewSections } from '../routes/client/menuPublicHelpers'
 import { localized, type Lang } from './i18n'
+import { drinksChargedApart } from './menuBeverageNote'
 import { prerenderData } from './prerenderData'
 import type { GroupMenuDisplay, PublicMenu } from './types'
 
 // Coordination id: group_menu_reference_v1 - everything the public pages say
 // about the group menus (price, minimum, dishes) is read from the catalog.
 
-// minimum is 1 when the menu sets none (backendAdapters).
-export type GroupMenuFrom = { price: string; minimum: number }
+// minimum is 1 when the menu sets none (backendAdapters). drinksApart: no active
+// menu includes the drinks in its price.
+export type GroupMenuFrom = { price: string; minimum: number; drinksApart: boolean }
 
-const priceValue = (menu: PublicMenu) => Number(String(menu.price || '').replace(',', '.'))
+// 0 or NaN when the menu has no price.
+export const priceValue = (menu: PublicMenu) => Number(String(menu.price || '').replace(',', '.'))
 
 // Cheapest active menu with a price. Undefined means no page may quote one: no
 // active menus, no prices, or a menu whose price could not be read.
@@ -19,7 +22,7 @@ export function groupMenuFrom(active: GroupMenuDisplay[] | null | undefined, men
   const cheapest = list
     .filter((menu) => priceValue(menu) > 0)
     .sort((a, b) => priceValue(a) - priceValue(b))[0]
-  return cheapest && { price: formatMenuPrice(cheapest.price), minimum: cheapest.settings.min_party_size }
+  return cheapest && { price: formatMenuPrice(cheapest.price), minimum: cheapest.settings.min_party_size, drinksApart: list.every(drinksChargedApart) }
 }
 
 export function pricedGroupMenus(): PublicMenu[] {
@@ -27,10 +30,8 @@ export function pricedGroupMenus(): PublicMenu[] {
   return (groupMenus || []).map((item) => menus[String(item.id)]).filter((menu) => menu && priceValue(menu) > 0)
 }
 
-export const euros = (price: string | number, lang: Lang) => {
-  const value = formatMenuPrice(String(price))
-  return lang === 'es' ? `${value.replace('.', ',')} €` : `€${value}`
-}
+// ", a partir de 6 personas"; empty when the menu has no minimum.
+export const partyFrom = (minimum: number, lang: Lang) => minimum > 1 ? (lang === 'es' ? `, a partir de ${minimum} personas` : `, for ${minimum} people or more`) : ''
 
 export const joinList = (items: string[], lang: Lang) => new Intl.ListFormat(lang === 'es' ? 'es' : 'en-GB').format(items)
 
@@ -49,7 +50,7 @@ export function groupMenuCourses(menu: PublicMenu, lang: Lang, mains: number): G
     const names = section.dishes
       .filter((dish) => dish.descripcion.toLowerCase() !== UNNAMED_DISH)
       .flatMap((dish) => {
-        const extra = dish.supplement_enabled && Number(dish.supplement_price) > 0 ? ` (+${euros(Number(dish.supplement_price), lang)})` : ''
+        const extra = dish.supplement_enabled && Number(dish.supplement_price) > 0 ? ` (+\u2060${euros(Number(dish.supplement_price), lang)})` : ''
         return dishNames(localized(dish.descripcion, dish.descripcion_english, lang)).map((name) => name + extra)
       })
     const limit = section.kind === 'entrantes' ? 2 : section.kind === 'postres' ? 4 : mains

@@ -1,10 +1,11 @@
 import { Link } from 'wouter-preact'
 import { GroupMenuCards } from '../../components/GroupMenuCards'
-import { euros } from '../../lib/groupMenus'
+import { partyFrom } from '../../lib/groupMenus'
 import { useI18n } from '../../lib/i18n'
 import { prerenderData } from '../../lib/prerenderData'
 import { VALENTINE_PATH } from '../../lib/valentineContent'
 import type { GroupMenuDisplay } from '../../lib/types'
+import { euros } from './menuPublicHelpers'
 
 export function GroupLanding({ menus }: { menus: GroupMenuDisplay[] | null | undefined }) {
   const { lang } = useI18n()
@@ -12,8 +13,8 @@ export function GroupLanding({ menus }: { menus: GroupMenuDisplay[] | null | und
   const from = prerenderData().groupMenuFrom
   const offer = from
     ? es
-      ? `Menús de grupo desde ${euros(from.price, lang)} por persona${from.minimum > 1 ? `, a partir de ${from.minimum} personas` : ''}, en Catarroja, cerca de Valencia. `
-      : `Group menus from ${euros(from.price, lang)} per person${from.minimum > 1 ? `, for ${from.minimum} people or more` : ''}, in Catarroja, near Valencia. `
+      ? `Menús de grupo desde ${euros(from.price, lang)} por persona${partyFrom(from.minimum, lang)}, en Catarroja, cerca de Valencia. `
+      : `Group menus from ${euros(from.price, lang)} per person${partyFrom(from.minimum, lang)}, in Catarroja, near Valencia. `
     : es ? 'Menús de grupo en Catarroja, cerca de Valencia. ' : 'Group menus in Catarroja, near Valencia. '
   return <div class="page editorial-page group-landing" data-testid="group-commercial-landing">
     <header class="container group-landing-hero"><div>
