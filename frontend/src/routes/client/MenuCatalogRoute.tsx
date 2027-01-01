@@ -9,6 +9,7 @@ import { MenuSanValentin } from './MenuSanValentin'
 import { MenuUnavailable } from './MenuUnavailable'
 import { MenuSEOContent } from '../../components/MenuSEOContent'
 import { VALENTINE_PATH } from '../../lib/valentineContent'
+import { MENU_TYPE_A_LA_CARTE_GROUP, MENU_TYPE_CLOSED_GROUP, normalizeMenuType } from '../../lib/menuTypeCodes'
 import type { PublicMenu } from '../../lib/types'
 
 type MenuCatalogRouteProps = {
@@ -46,6 +47,13 @@ function MenuLocalLinks({ menu }: { menu: PublicMenu }) {
           <Link href={VALENTINE_PATH} data-testid="menu-local-valentine-link">{es ? 'menú de San Valentín' : 'Valentine’s Day menu'}</Link>{es ? '.' : ' page.'}
         </>}
       </p>
+      {/* Coordination id: group_menu_reference_v1 */}
+      {[MENU_TYPE_CLOSED_GROUP, MENU_TYPE_A_LA_CARTE_GROUP].includes(normalizeMenuType(menu.menu_type)) ? <p class="menuLocalLinksText" data-testid="menu-group-celebrations-text">
+        {es ? 'Este menú de grupo también sirve de referencia para ' : 'This group menu is also a reference for '}
+        <Link href="/comuniones" data-testid="menu-group-communion-link">{es ? 'comidas de comunión' : 'communion lunches'}</Link>
+        {es ? ' y ' : ' and '}
+        <Link href="/bautizos" data-testid="menu-group-christening-link">{es ? 'comidas de bautizo' : 'christening lunches'}</Link>.
+      </p> : null}
     </nav>
   )
 }
