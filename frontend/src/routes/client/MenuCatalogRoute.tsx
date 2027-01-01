@@ -9,6 +9,8 @@ import { MenuSanValentin } from './MenuSanValentin'
 import { MenuUnavailable } from './MenuUnavailable'
 import { MenuSEOContent } from '../../components/MenuSEOContent'
 import { VALENTINE_PATH } from '../../lib/valentineContent'
+import { isGroupMenuTypeCode } from '../../lib/menuTypeCodes'
+import { useGroupMenus } from '../../lib/useGroupMenus'
 import type { PublicMenu } from '../../lib/types'
 
 type MenuCatalogRouteProps = {
@@ -46,11 +48,22 @@ function MenuLocalLinks({ menu }: { menu: PublicMenu }) {
           <Link href={VALENTINE_PATH} data-testid="menu-local-valentine-link">{es ? 'menú de San Valentín' : 'Valentine’s Day menu'}</Link>{es ? '.' : ' page.'}
         </>}
       </p>
+      {/* Coordination id: group_menu_reference_v1 */}
+      {isGroupMenuTypeCode(menu.menu_type) ? <p class="menuLocalLinksText" data-testid="menu-group-celebrations-text">
+        {es ? 'Este menú de grupo también sirve de referencia para ' : 'This group menu is also a reference for '}
+        <Link href="/comuniones" data-testid="menu-group-communion-link">{es ? 'comidas de comunión' : 'communion lunches'}</Link>
+        {es ? ' y ' : ' and '}
+        <Link href="/bautizos" data-testid="menu-group-christening-link">{es ? 'comidas de bautizo' : 'christening lunches'}</Link>.
+      </p> : null}
     </nav>
   )
 }
 
 export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
+  return <MenuCatalogPage key={props.params.menuId} {...props} />
+}
+
+function MenuCatalogPage(props: MenuCatalogRouteProps) {
   const { t } = useI18n()
   const [, navigate] = useLocation()
   const { menuId, menuKey } = useMemo(() => {
@@ -61,9 +74,13 @@ export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
       menuKey: routeKey,
     }
   }, [props.params.menuId])
-  const [menu, setMenu] = useState<PublicMenu | null | undefined>(() => (
+  const [loadedMenu, setMenu] = useState<PublicMenu | null | undefined>(() => (
     menuId > 0 ? initialMenu(menuId) : initialMenuBySlug(menuKey)
   ))
+  const group = !!loadedMenu && isGroupMenuTypeCode(loadedMenu.menu_type)
+  useGroupMenus(group)
+  const liveDetails = prerenderData().groupMenuDetails
+  const menu = group && liveDetails ? liveDetails[loadedMenu.id] ?? null : loadedMenu
 
   useEffect(() => {
     if (!menuKey || (menuId === 0 && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(menuKey))) {
@@ -71,7 +88,6 @@ export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
       return
     }
     let cancelled = false
-    setMenu(menuId > 0 ? initialMenu(menuId) : initialMenuBySlug(menuKey))
     checkpoint('menu_catalog_fetch_started', { menu_key: menuKey })
     const request = menuId > 0 ? fetchMenuByID(menuId) : fetchMenuBySlug(menuKey)
     request
@@ -79,14 +95,19 @@ export function MenuCatalogRoute(props: MenuCatalogRouteProps) {
         if (cancelled) return
         checkpoint('menu_catalog_menu_received', { menu_key: menuKey, menu_type: m.menu_type })
         setMenu(m)
-        // Keep RouteHead, structured data and later client-side navigation in
-        // sync with the menu loaded outside the build-time prerender catalog.
-        setPrerenderData({ ...prerenderData(), menus: { ...prerenderData().menus, [m.id]: m } })
-        window.dispatchEvent(new Event('villacarmen:menus-updated'))
+        const data = prerenderData()
+        const groupDetails = isGroupMenuTypeCode(m.menu_type) ? data.groupMenuDetails : undefined
+        // A one-off detail response can arrive after a newer catalog snapshot.
+        if (!groupDetails) {
+          setPrerenderData({ ...data, menus: { ...data.menus, [m.id]: m } })
+          window.dispatchEvent(new Event('villacarmen:menus-updated'))
+        }
+        const current = groupDetails ? groupDetails[m.id] : m
+        if (!current) return
         // Legacy numeric/wrong-slug URLs stay valid, but are replaced in the
         // browser as well as in the static-host redirect manifest.
-        if (menuPath(m) !== `/menu/${menuKey}${props.params.menuSlug ? `/${props.params.menuSlug}` : ''}`) {
-          navigate(menuPath(m), { replace: true })
+        if (menuPath(current) !== `/menu/${menuKey}${props.params.menuSlug ? `/${props.params.menuSlug}` : ''}`) {
+          navigate(menuPath(current), { replace: true })
         }
       })
       .catch((err) => {

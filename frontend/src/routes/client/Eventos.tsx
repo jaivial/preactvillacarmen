@@ -523,11 +523,11 @@ export function Eventos() {
           </Link>
           <Link href="/comuniones" data-testid="events-hub-communions">
             <strong>{t("home.discovery.communion")}</strong>
-            <span>{t("events.hub.link")}</span>
+            <span>{t("events.hub.communions")}</span>
           </Link>
           <Link href="/bautizos" data-testid="events-hub-baptisms">
             <strong>{t("home.discovery.baptism")}</strong>
-            <span>{t("events.hub.link")}</span>
+            <span>{t("events.hub.baptisms")}</span>
           </Link>
           <Link href="/cumpleanos" data-testid="events-hub-birthdays">
             <strong>{t("home.discovery.birthday")}</strong>

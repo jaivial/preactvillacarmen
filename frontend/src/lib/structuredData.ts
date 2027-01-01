@@ -3,7 +3,7 @@ import { localizedPath, routeMetadata, SITE_ORIGIN, SOCIAL_IMAGE, stripLanguageP
 import { OPENING_HOURS, RESTAURANT } from './restaurant'
 import { resourceContent } from './resourceContent'
 import { VALENTINE_PATH } from './valentineContent'
-import { celebrationContent } from './celebrationContent'
+import { celebrationFor } from './celebrationContent'
 import { riceContent } from './editorialContent'
 import { menuSEOContent } from './menuSeoContent'
 import { prerenderData } from './prerenderData'
@@ -109,7 +109,7 @@ export function structuredData(pathname: string, menus: MenuRouteEntry[] = [], i
   // Coordination id: cafes_page_seo_v1 - the /cafes FAQ comes from its backoffice SEO.
   // Coordination id: rice_faq_schema_v1 - /arroces-y-paellas shows a FAQ too.
   const pageFaq = path === '/cafes' ? menuSEOContent(prerenderData().cafesSeo || {}, lang).faq : path === '/arroces-y-paellas' ? riceContent[lang].faq : []
-  const faq = menu?.faq?.[lang] || resourceContent[path]?.[lang].faq || celebrationContent[path]?.[lang].faq || pageFaq
+  const faq = menu?.faq?.[lang] || resourceContent[path]?.[lang].faq || celebrationFor(path, lang)?.faq || pageFaq
   if (faq.length) graph.push({
     '@type': 'FAQPage', '@id': `${canonical}#faq`,
     mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),

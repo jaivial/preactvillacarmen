@@ -1,10 +1,15 @@
-import type { CafesPageSEO, ComidaItem, Dish, GroupMenuDisplay, HomeMenu, LegalPage, LegalPageSlug, PublicMenu, SeoItemRoute, Vino } from './types'
+import type { CafesPageSEO, ComidaItem, Dish, HomeMenu, LegalPage, LegalPageSlug, PublicMenu, SeoItemRoute, Vino } from './types'
 import type { MenuSidebarData } from './menuApi'
+import type { GroupMenuFrom, GroupMenuSummary } from './groupMenus'
 
 export type PrerenderData = {
   menus: Record<string, PublicMenu>
   homeMenus?: HomeMenu[]
-  groupMenus?: GroupMenuDisplay[]
+  groupMenus?: GroupMenuSummary[]
+  // The live group snapshot stays consistent even if a menu detail page refreshes its own cache entry.
+  groupMenuDetails?: Record<string, PublicMenu>
+  // Coordination id: group_menu_reference_v1 - on every page: titles need it.
+  groupMenuFrom?: GroupMenuFrom
   sidebar?: MenuSidebarData
   postres?: Dish[]
   vinos?: Record<string, Vino[]>
@@ -27,6 +32,10 @@ const runtime = globalThis as typeof globalThis & { __VILLACARMEN_DATA__?: Prere
 export function setPrerenderData(data: PrerenderData) { runtime.__VILLACARMEN_DATA__ = data }
 export function prerenderData(): PrerenderData { return runtime.__VILLACARMEN_DATA__ || EMPTY_DATA }
 export function initialMenu(id: number): PublicMenu | undefined { return prerenderData().menus[String(id)] }
+export function initialGroupMenu(id: number): PublicMenu | undefined {
+  const { groupMenuDetails, menus } = prerenderData()
+  return (groupMenuDetails ?? menus)[String(id)]
+}
 export function initialMenuBySlug(slug: string): PublicMenu | undefined {
   let decoded = slug
   try { decoded = decodeURIComponent(slug) } catch { return undefined }

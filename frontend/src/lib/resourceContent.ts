@@ -52,6 +52,7 @@ export const resourceContent: Record<string, Record<Lang, EditorialContent>> = {
       imageAlt: 'Salón de Alquería Villa Carmen preparado para una celebración', imageWidth: 3000, imageHeight: 2000,
       imageCaption: 'Fotografía propia de Alquería Villa Carmen: uno de sus salones para celebraciones.',
       downloads: [{ href: '/downloads/villa-carmen-checklist-celebraciones-es.html', filename: 'villa-carmen-checklist-celebraciones.html', label: 'Descargar checklist para imprimir' }],
+      links: [{ href: '/comuniones', label: 'Menús y precios para comuniones' }, { href: '/bautizos', label: 'Menús y precios para bautizos' }, { href: '/menusdegrupos', label: 'Comparar los menús de grupo' }],
       sections: [
         { heading: '1. Define el plan antes de pedir propuesta', checklist: true, items: ['Fecha preferida y alternativas, franja horaria y tipo de celebración.', 'Número estimado de adultos y niños; no confundas estimación con aforo confirmado.', 'Espacios que te interesan y alternativa ante lluvia o cambios de montaje.', 'Objetivos del evento, ambiente y prioridades de los asistentes.'] },
         { heading: '2. Revisa menú y necesidades de los asistentes', checklist: true, items: ['Platos, bebidas, café, suplementos y condiciones por escrito.', 'Alergias, intolerancias y adaptaciones consultadas con el equipo.', 'Mínimo de comensales, elección de platos y fecha límite para confirmarlos.', 'Opciones para niños si están disponibles en la propuesta actual.'] },
@@ -72,6 +73,7 @@ export const resourceContent: Record<string, Record<Lang, EditorialContent>> = {
       imageAlt: 'A room at Alqueria Villa Carmen prepared for a celebration', imageWidth: 3000, imageHeight: 2000,
       imageCaption: 'Villa Carmen’s own photograph: one of the celebration rooms at Alqueria Villa Carmen.',
       downloads: [{ href: '/downloads/villa-carmen-checklist-celebraciones-en.html', filename: 'villa-carmen-celebration-checklist.html', label: 'Download the checklist to print' }],
+      links: [{ href: '/comuniones', label: 'Communion menus and prices' }, { href: '/bautizos', label: 'Christening menus and prices' }, { href: '/menusdegrupos', label: 'Compare the group menus' }],
       sections: [
         { heading: '1. Define the plan before requesting a proposal', checklist: true, items: ['Preferred and alternative dates, time of day and celebration type.', 'Estimated adults and children; an estimate is not a confirmed capacity.', 'Preferred spaces and a wet-weather or layout alternative.', 'Event goals, atmosphere and guest priorities.'] },
         { heading: '2. Review the menu and guest requirements', checklist: true, items: ['Dishes, drinks, coffee, supplements and written conditions.', 'Allergies, intolerances and adaptations discussed with the team.', 'Minimum party size, dish choices and confirmation deadline.', 'Children’s options where included in the current proposal.'] },

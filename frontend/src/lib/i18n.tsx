@@ -114,6 +114,8 @@ const DICT: Dictionary = {
   'events.hub.title': { es: 'Una celebración, un espacio para cada momento', en: 'A space for every celebration' },
   'events.hub.body': { es: 'Explora cada tipo de celebración y cuéntanos fecha, número de invitados y qué ambiente buscas. Confirmaremos contigo el salón, montaje y propuesta.', en: 'Explore each celebration and tell us your date, guest count and preferred atmosphere. We will confirm the room, layout and proposal with you.' },
   'events.hub.link': { es: 'Conocer esta celebración', en: 'Explore this celebration' },
+  'events.hub.communions': { es: 'Menús y precios para la comida de comunión', en: 'Menus and prices for a communion lunch' },
+  'events.hub.baptisms': { es: 'Menús y precios para la comida de bautizo', en: 'Menus and prices for a christening lunch' },
   'home.discovery.contact': { es: 'Contacto y c\u00f3mo llegar', en: 'Contact and directions' },
   'home.discovery.booking': { es: 'Reservar mesa', en: 'Book a table' },
 
