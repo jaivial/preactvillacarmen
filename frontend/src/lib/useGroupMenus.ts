@@ -7,6 +7,8 @@ import { prerenderData, setPrerenderData } from './prerenderData'
 import type { PublicMenu } from './types'
 
 const GROUP_MENU_API = '/api/public/group-menus'
+const SNAPSHOT_RETRY_MS = 1_000
+const SNAPSHOT_RETRY_MAX_MS = 30_000
 
 async function fetchSnapshot(signal: AbortSignal) {
   // The host selects the restaurant; do not use a cross-origin API override.
@@ -42,6 +44,8 @@ export function useGroupMenus(enabled = true): GroupMenuSummary[] | null | undef
     let stopped = false
     let pending = false
     let inFlight: AbortController | undefined
+    let snapshotRetry: number | undefined
+    let snapshotRetryDelay = SNAPSHOT_RETRY_MS
 
     const refresh = async () => {
       if (stopped) return
@@ -52,6 +56,7 @@ export function useGroupMenus(enabled = true): GroupMenuSummary[] | null | undef
         const { menus, details } = await fetchSnapshot(request.signal)
         // A newer invalidation is already queued. Never publish its predecessor.
         if (stopped || pending) return
+        snapshotRetryDelay = SNAPSHOT_RETRY_MS
         const data = prerenderData()
         const catalog = { ...details }
         for (const [id, menu] of Object.entries(data.menus)) {
@@ -67,7 +72,12 @@ export function useGroupMenus(enabled = true): GroupMenuSummary[] | null | undef
         setGroupMenus(menus)
         window.dispatchEvent(new Event('villacarmen:menus-updated'))
       } catch {
-        if (!stopped && !pending) setGroupMenus((previous) => previous ?? prerenderData().groupMenus ?? null)
+        if (!stopped && !pending) {
+          setGroupMenus((previous) => previous ?? prerenderData().groupMenus ?? null)
+          // A healthy stream may not repeat the invalidation for this change.
+          snapshotRetry = window.setTimeout(refresh, snapshotRetryDelay)
+          snapshotRetryDelay = Math.min(snapshotRetryDelay * 2, SNAPSHOT_RETRY_MAX_MS)
+        }
       } finally {
         window.clearTimeout(timeout)
         inFlight = undefined
@@ -82,7 +92,9 @@ export function useGroupMenus(enabled = true): GroupMenuSummary[] | null | undef
     let initialFallback: number | undefined
     let scheduled: number | undefined
     const queueRefresh = () => {
+      if (stopped) return
       window.clearTimeout(initialFallback)
+      window.clearTimeout(snapshotRetry)
       initialFallback = undefined
       if (inFlight) {
         pending = true
@@ -121,6 +133,7 @@ export function useGroupMenus(enabled = true): GroupMenuSummary[] | null | undef
       stopped = true
       window.clearTimeout(initialFallback)
       window.clearTimeout(scheduled)
+      window.clearTimeout(snapshotRetry)
       window.clearTimeout(reconnect)
       events?.close()
       inFlight?.abort()
