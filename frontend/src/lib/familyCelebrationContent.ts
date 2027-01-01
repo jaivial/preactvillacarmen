@@ -24,8 +24,9 @@ function facts(lang: Lang) {
   const from = prerenderData().groupMenuFrom
   const menus = pricedGroupMenus()
   const es = lang === 'es'
+  const guests = Math.max(20, from?.minimum ?? 0)
   return {
-    minimum: from && from.minimum > 1 ? from.minimum : 0,
+    guests,
     drinksApart: from?.drinksApart,
     guide: from
       ? es
@@ -33,8 +34,7 @@ function facts(lang: Lang) {
         : ` Group menus start at ${euros(from.price, lang)} per person${partyFrom(from.minimum, lang)}${from.drinksApart ? ', with drinks charged separately' : ''}.`
       : '',
     prices: !from ? '' : joinList(menus.map((menu) => `${localized(menu.menu_title, menu.menu_title_english, lang)} (${euros(menu.price, lang)})`), lang),
-    // Worked example with the cheapest menu.
-    example: from ? euros(Number(from.price) * 20, lang) : '',
+    example: from ? euros(Number(from.price) * guests, lang) : '',
     price: from ? euros(from.price, lang) : '',
   }
 }
@@ -102,7 +102,7 @@ const communion: Record<Lang, () => FamilyCelebrationContent> = {
 
 const christening: Record<Lang, () => FamilyCelebrationContent> = {
   es: () => {
-    const { guide, prices, minimum, drinksApart, example, price } = facts('es')
+    const { guide, prices, guests, example, price } = facts('es')
     return {
       kicker: 'Bautizos en Alquería Villa Carmen', title: 'Bautizos cerca de Valencia: comida familiar en Catarroja',
       intro: `Después de la ceremonia, celebra el bautizo con una comida familiar en Alquería Villa Carmen, en Catarroja, cerca de Valencia.${guide} Pide tu propuesta en el formulario de esta página: dinos el día, la hora de la ceremonia y cuántos seréis.`,
@@ -121,18 +121,18 @@ const christening: Record<Lang, () => FamilyCelebrationContent> = {
       ],
       faq: [
         { question: '¿Cuál es el precio del menú para un bautizo?', answer: prices
-          ? `Depende del menú de grupo: ${prices}, siempre por persona. Por ejemplo, 20 menús de ${price} suman ${example}, sin contar ${drinksApart ? 'bebida ni suplementos' : 'suplementos'}.`
+          ? `Depende del menú de grupo: ${prices}, siempre por persona. Por ejemplo, ${guests} menús de ${price} suman ${example}, sin contar posibles suplementos.`
           : 'Depende del menú de grupo que elijáis y de la bebida. Dinos el día y cuántos seréis y te enviaremos la propuesta con el precio.' },
         { question: '¿Podemos ir a comer directamente después de la ceremonia?', answer: 'Sí, siempre que encaje con nuestro horario de mediodía. Indícanos la hora prevista y acordamos contigo cuándo os sentáis a la mesa.' },
         { question: '¿Hay menú infantil para los niños del bautizo?', answer: childrenMenu.es },
         { question: '¿Tenéis tronas? ¿Podemos llevar el carrito?', answer: 'Sí. Tenemos tronas y podéis venir con el carrito. En las reservas de mesa, cada trona lleva un suplemento de 2 €. Dinos cuántas tronas y carritos serán y te lo confirmaremos en la propuesta.' },
-        { question: '¿Y si somos pocos para un menú de grupo?', answer: `${minimum ? `Los menús de grupo son a partir de ${minimum} personas. ` : ''}Para un bautizo más pequeño puedes reservar mesa y comer con el menú del día o el de fin de semana.` },
+        { question: '¿Y si somos pocos para un menú de grupo?', answer: 'Cada menú indica su mínimo de comensales. Para un bautizo más pequeño puedes reservar mesa y comer con el menú del día o el de fin de semana.' },
         { question: '¿Se puede aparcar cerca del restaurante?', answer: 'Sí, hay aparcamiento junto al restaurante. Si necesitas una plaza adaptada, consúltanos antes de venir.' },
       ],
     }
   },
   en: () => {
-    const { guide, prices, minimum, drinksApart, example, price } = facts('en')
+    const { guide, prices, guests, example, price } = facts('en')
     return {
       kicker: 'Christenings at Alqueria Villa Carmen', title: 'Christening lunches near Valencia: a family meal in Catarroja',
       intro: `After the ceremony, celebrate the christening with a family lunch at Alqueria Villa Carmen in Catarroja, near Valencia.${guide} Request your proposal with the form on this page: tell us the day, the ceremony time and how many of you are coming.`,
@@ -151,12 +151,12 @@ const christening: Record<Lang, () => FamilyCelebrationContent> = {
       ],
       faq: [
         { question: 'What is the price of a christening menu?', answer: prices
-          ? `It depends on the group menu: ${prices}, always per person. For example, 20 menus at ${price} come to ${example}, before ${drinksApart ? 'drinks and supplements' : 'supplements'}.`
+          ? `It depends on the group menu: ${prices}, always per person. For example, ${guests} menus at ${price} come to ${example}, before any extra charges.`
           : 'It depends on the group menu you choose and the drinks. Tell us the day and how many of you are coming and we will send a proposal with the price.' },
         { question: 'Can we come to lunch straight after the ceremony?', answer: 'Yes, as long as it fits our lunch hours. Tell us the expected time and we will agree with you when to sit down.' },
         { question: 'Is there a children’s menu for christenings?', answer: childrenMenu.en },
         { question: 'Do you have high chairs? Can we bring the pram?', answer: 'Yes. We have high chairs and you can bring your pram. On table bookings, each high chair has a €2 supplement. Tell us how many high chairs and prams to expect and we will confirm it in your proposal.' },
-        { question: 'What if there are too few of us for a group menu?', answer: `${minimum ? `Group menus are for ${minimum} people or more. ` : ''}For a smaller christening you can book a table and have the set lunch or the weekend menu.` },
+        { question: 'What if there are too few of us for a group menu?', answer: 'Each menu shows its minimum party size. For a smaller christening you can book a table and have the set lunch or the weekend menu.' },
         { question: 'Is there parking near the restaurant?', answer: 'Yes, there is parking next to the restaurant. If you need an accessible space, ask us before you come.' },
       ],
     }

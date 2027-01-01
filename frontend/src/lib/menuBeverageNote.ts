@@ -52,7 +52,9 @@ function selectedBeverageNames(options: PublicBeverageOption[] | undefined): str
 }
 
 export function drinksChargedApart(menu: PublicMenu): boolean {
-  return normalizeBeverageType(menu.settings.beverage?.type) !== 'ilimitada' || Number(menu.settings.beverage?.price_per_person) > 0
+  const beverage = menu.settings.beverage
+  return normalizeBeverageType(beverage.type) !== 'ilimitada' || Number(beverage.price_per_person) > 0
+    || (beverage.has_supplement === true && Number(beverage.supplement_price) > 0)
 }
 
 // Default drinks of the backoffice; custom ones keep the name they were given.
@@ -69,15 +71,20 @@ const DRINK_NAMES: Record<string, Record<BeverageNoteLang, string>> = {
  */
 export function groupMenuDrinks(menu: PublicMenu, lang: BeverageNoteLang): string {
   const es = lang === 'es'
-  const type = normalizeBeverageType(menu.settings.beverage?.type)
+  const beverage = menu.settings.beverage
+  const type = normalizeBeverageType(beverage.type)
   if (type === 'no_incluida') return es ? 'No incluidas.' : 'Not included.'
   const names = selectedBeverageNames(menu.settings.beverage_options).map((name) => DRINK_NAMES[name.toLowerCase()]?.[lang] || name)
-  const price = Number(menu.settings.beverage?.price_per_person)
+  const price = Number(beverage.price_per_person)
   const extra = price > 0 ? (es ? ` por ${euros(price, lang)} más por persona, a mesa completa` : ` for ${euros(price, lang)} more per person, for the whole table`) : ''
   const list = names.length ? `: ${names.join(', ')}` : ''
-  return type === 'ilimitada'
-    ? `${es ? 'Bebida ilimitada' : 'Unlimited drinks'}${extra}${list}.`
-    : `${es ? 'No incluidas. Opción de bebida ilimitada' : 'Not included. Optional unlimited drinks'}${extra}${list}.`
+  const supplement = Number(beverage.supplement_price)
+  const supplementNote = type === 'ilimitada' && beverage.has_supplement === true && supplement > 0
+    ? es ? ` Suplemento de bebida: ${euros(supplement, lang)}.` : ` Drinks supplement: ${euros(supplement, lang)}.`
+    : ''
+  const label = type === 'ilimitada' ? LABELS.ilimitada[lang]
+    : es ? 'No incluidas. Opción de bebida ilimitada' : 'Not included. Optional unlimited drinks'
+  return `${label}${extra}${list}.${supplementNote}`
 }
 
 export function menuBeverageNote(menu: PublicMenu, lang: BeverageNoteLang = 'es'): string {

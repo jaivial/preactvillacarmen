@@ -10,7 +10,8 @@ import { useI18n } from "../../lib/i18n";
 import { useGroupMenus } from "../../lib/useGroupMenus";
 
 export function CelebrationLanding() {
-  const [location] = useLocation();
+  const [pathname] = useLocation();
+  const location = pathname.replace(/\/+$/, "");
   const { lang, t } = useI18n();
   // Coordination id: group_menu_reference_v1 - only communions and christenings.
   const family = familyCelebration(location, lang);

@@ -1,36 +1,10 @@
 import { useMemo } from 'preact/hooks'
 import type { PublicMenu } from '../../lib/types'
 import { localized, localizedArray, useI18n } from '../../lib/i18n'
+import { groupMenuDrinks } from '../../lib/menuBeverageNote'
 import { AllergensLegend, formatEuro, GroupStyleDishSection, MenuHeroSlider } from './MenuShared'
 import { getMenuViewSections, publicMenuH1 } from './menuPublicHelpers'
 import { MenuSectionTabs } from './MenuSectionTabs'
-
-function beverageText(menu: PublicMenu, t: (key: string) => string): string[] {
-  const beverageType = String(menu.settings.beverage.type || 'no_incluida').toLowerCase().trim()
-  const options = Array.isArray(menu.settings.beverage_options) ? menu.settings.beverage_options : []
-  const includedNames = options
-    .filter((option) => option.selected !== false)
-    .map((option) => String(option.name || '').trim())
-    .filter(Boolean)
-  const includedPhrase = includedNames.length > 0
-    ? `${t('groupMenus.beverage.includes1')} (${includedNames.join(', ')})`
-    : t('groupMenus.beverage.includes1')
-  if (beverageType === 'ilimitada') {
-    return [
-      `${t('groupMenus.beverage.unlimited')} +${formatEuro(Number(menu.settings.beverage.price_per_person || 8))} ${t('groupMenus.beverage.pax')}`,
-      t('groupMenus.beverage.table'),
-      includedPhrase,
-    ]
-  }
-  if (beverageType === 'opcion' || beverageType === 'option') {
-    return [
-      `${t('groupMenus.beverage.option')} +${formatEuro(Number(menu.settings.beverage.price_per_person || 8))} ${t('groupMenus.beverage.pax')}`,
-      t('groupMenus.beverage.table'),
-      includedPhrase,
-    ]
-  }
-  return [t('groupMenus.beverage.notIncluded')]
-}
 
 export function MenusDeGruposConvencional(props: { menu: PublicMenu; headingLevel?: 'h1' | 'h2' }) {
   const { t, lang } = useI18n()
@@ -41,14 +15,14 @@ export function MenusDeGruposConvencional(props: { menu: PublicMenu; headingLeve
     [lang, props.menu.menu_subtitle, props.menu.menu_subtitle_english],
   )
   const pageSubtitle = useMemo(() => subtitles[0] || t('menus.card.groups.subtitle'), [subtitles, t])
-  const beverageLines = useMemo(() => {
-    const lines = beverageText(props.menu, t)
+  const beverage = useMemo(() => {
+    const text = groupMenuDrinks(props.menu, lang)
     // Named observation point: public payload assembled into render lines.
     if (typeof window !== 'undefined' && window.location.search.includes('vcdebug=1')) {
-      console.log(`[checkpoint] public_beverage_lines_rendered count=${lines.length} menu_id=${props.menu.id}`)
+      console.log(`[checkpoint] public_beverage_lines_rendered count=1 menu_id=${props.menu.id}`)
     }
-    return lines
-  }, [props.menu, t])
+    return text
+  }, [props.menu, lang])
   const comments = useMemo(
     () => localizedArray(props.menu.settings.comments, props.menu.settings.comments_english, lang),
     [lang, props.menu.settings.comments, props.menu.settings.comments_english],
@@ -117,11 +91,7 @@ export function MenusDeGruposConvencional(props: { menu: PublicMenu; headingLeve
 
               <section class="menuSubSection">
                 <h3 class="menuSubTitle">{t('groupMenus.section.beverages')}</h3>
-                {beverageLines.map((line, idx) => (
-                  <p class={idx === 0 ? 'menuDishText' : 'menuDishText menuMuted'} key={`${line}-${idx}`}>
-                    {line}
-                  </p>
-                ))}
+                <p class="menuDishText">{beverage}</p>
               </section>
 
               <section class="menuSubSection">

@@ -21,9 +21,8 @@ const legalSlugs = {
   '/booking-policies': 'booking-policies',
   '/reservas-especiales-politica': 'special-booking-politics',
 }
-const [sidebarResponse, homeResponse, groupResponse, postresResponse, cafesResponse, bebidasResponse, tintoResponse, ...legalResponses] = await Promise.all([
-  getJson('/api/menus/sidebar'), getJson('/api/menus/home'),
-  getJson('/api/menuDeGruposBackend/getActiveMenusForDisplay'), getJson('/api/postres'),
+const [sidebarResponse, homeResponse, postresResponse, cafesResponse, bebidasResponse, tintoResponse, ...legalResponses] = await Promise.all([
+  getJson('/api/menus/sidebar'), getJson('/api/menus/home'), getJson('/api/postres'),
   getJson('/api/comida/cafes?active=1'), getJson('/api/comida/bebidas?active=1'),
   getJson('/api/vinos?tipo=TINTO&include_image=0'),
   ...Object.values(legalSlugs).map((slug) => getJson(`/api/public/legal-page?slug=${slug}`)),
@@ -51,11 +50,13 @@ await Promise.all(sidebar.menus.map(async (item) => {
   if (menu.active && menu.menu_public_active !== false) menus[String(menu.id)] = menu
 }))
 const homeMenus = homeResponse.menus || []
-const groupMenus = (groupResponse.menus || []).map((menu) => ({
-  ...menu,
-  slug: menus[String(menu.id)]?.slug || menu.slug,
-  seo_slug: menus[String(menu.id)]?.seo_slug || menu.seo_slug,
-}))
+// Only seed groups with a published public detail, not the legacy active-only list.
+const groupMenus = sidebar.menus.flatMap(({ id }) => {
+  const menu = menus[String(id)]
+  if (!menu || !ssr.isGroupMenuTypeCode(menu.menu_type)) return []
+  const { slug, seo_slug, menu_title, menu_title_english } = menu
+  return [{ id, slug, seo_slug, menu_title, menu_title_english }]
+})
 const postres = postresResponse.postres || []
 const cafes = cafesResponse.items || []
 const bebidas = bebidasResponse.items || []
@@ -152,7 +153,7 @@ const menuPaths = Object.values(menus).flatMap((menu) => {
   return [path, `/en${path}`]
 })
 // Coordination id: group_menu_reference_v1 - communions and christenings show them.
-const activeGroupMenus = Object.fromEntries(groupMenus.filter((menu) => menus[String(menu.id)]).map((menu) => [menu.id, menus[String(menu.id)]]))
+const activeGroupMenus = Object.fromEntries(groupMenus.map(({ id }) => [id, menus[String(id)]]))
 // Coordination id: seo_item_routes_v1 - one page per dish and per wine.
 const itemPaths = pageItemRoutes.flatMap((item) => [item.path, `/en${item.path}`])
 const paths = [...new Set([...editorialPaths, ...menuPaths, ...itemPaths])]
@@ -229,7 +230,7 @@ for (const path of paths) {
   const pageData = {
     ...baseData,
     // Special menus also embed the other seasonal menus so special_menu_practical_v1 can link them.
-    menus: menu ? (seasonalMenus.includes(menu) ? Object.fromEntries(seasonalMenus.map((item) => [item.id, item])) : { [menu.id]: menu }) : isGroup || bare === '/arroces-y-paellas' || bare === '/guia-arroces-valencianos' ? menus : isFamily ? activeGroupMenus : {},
+    menus: menu ? (seasonalMenus.includes(menu) ? Object.fromEntries(seasonalMenus.map((item) => [item.id, item])) : { [menu.id]: menu }) : bare === '/arroces-y-paellas' || bare === '/guia-arroces-valencianos' ? menus : isGroup || isFamily ? activeGroupMenus : {},
     homeMenus: bare === '/' ? homeMenus : undefined,
     groupMenus: isGroup || isFamily ? groupMenus : undefined,
     postres: bare === '/postres' ? postres : undefined,

@@ -74,12 +74,16 @@ function proxyToTarget(
 
   const baseTarget = targets[index]
   const targetUrl = new URL(req.originalUrl ?? req.url ?? '/', `${baseTarget}/`)
+  const groupEvents = targetUrl.pathname === '/api/public/group-menus/events'
+  const groupApi = groupEvents || targetUrl.pathname === '/api/public/group-menus/snapshot'
+  const headers = buildProxyHeaders(req.headers, targetUrl)
+  if (groupApi) headers['x-forwarded-host'] = req.headers.host
   const requestImpl = targetUrl.protocol === 'https:' ? httpsRequest : httpRequest
 
   let settled = false
 
   const retryNextTarget = () => {
-    if (settled || res.headersSent || res.writableEnded) return
+    if (settled || res.headersSent || res.writableEnded || (groupApi && res.destroyed)) return
     settled = true
     proxyToTarget(req, res, body, targets, index + 1)
   }
@@ -88,25 +92,27 @@ function proxyToTarget(
     targetUrl,
     {
       method: req.method,
-      headers: buildProxyHeaders(req.headers, targetUrl),
+      headers,
     },
     (proxyRes) => {
-      if (settled || res.writableEnded) return
+      if (settled || res.writableEnded || (groupApi && res.destroyed)) {
+        if (groupApi) proxyRes.destroy()
+        return
+      }
       settled = true
 
-      const headers = { ...proxyRes.headers }
-      res.writeHead(proxyRes.statusCode ?? 502, headers)
-      if (headers['content-type']?.startsWith('text/event-stream')) {
-        // Keep the connection timeout for API requests, not for an open SSE response.
+      res.writeHead(proxyRes.statusCode ?? 502, proxyRes.headers)
+      if (groupEvents && proxyRes.headers['content-type']?.startsWith('text/event-stream')) {
+        // Retain the handshake timeout, not the idle timeout, for this stream.
         proxyReq.setTimeout(0)
-        res.on('close', () => proxyRes.destroy())
-        proxyRes.on('error', () => res.destroy())
         res.flushHeaders()
       }
+      if (groupApi) proxyRes.on('error', () => res.destroy())
       proxyRes.pipe(res)
     }
   )
 
+  if (groupApi) res.once('close', () => proxyReq.destroy())
   proxyReq.on('error', retryNextTarget)
   proxyReq.setTimeout(DEV_API_PROXY_TIMEOUT_MS, () => {
     proxyReq.destroy(new Error('proxy timeout'))

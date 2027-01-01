@@ -1,6 +1,7 @@
 import { euros, formatMenuPrice, getMenuViewSections } from '../routes/client/menuPublicHelpers'
 import { localized, type Lang } from './i18n'
 import { drinksChargedApart } from './menuBeverageNote'
+import { MENU_TYPE_A_LA_CARTE_GROUP, MENU_TYPE_CLOSED_GROUP } from './menuTypeCodes'
 import { initialGroupMenu, prerenderData } from './prerenderData'
 import type { GroupMenuDisplay, PublicMenu } from './types'
 
@@ -12,18 +13,29 @@ import type { GroupMenuDisplay, PublicMenu } from './types'
 export type GroupMenuFrom = { price: string; minimum: number; drinksApart: boolean }
 export type GroupMenuSummary = Pick<GroupMenuDisplay, 'id' | 'slug' | 'seo_slug' | 'menu_title' | 'menu_title_english'>
 
-// 0 or NaN when the menu has no price.
-export const priceValue = (menu: PublicMenu) => Number(String(menu.price || '').replace(',', '.'))
+// A group à la carte has no fixed per-person price.
+export function priceValue(menu: PublicMenu): number {
+  const price = Number(menu.price.replace(',', '.'))
+  return menu.menu_type === MENU_TYPE_CLOSED_GROUP && Number.isFinite(price) && price > 0 ? price : 0
+}
 
 // Cheapest active menu with a price. Undefined means no page may quote one: no
 // active menus, no prices, or a menu whose price could not be read.
 export function groupMenuFrom(active: GroupMenuSummary[] | null | undefined, menus: Record<string, PublicMenu>): GroupMenuFrom | undefined {
-  const list = (active || []).map((item) => menus[String(item.id)])
-  if (list.some((menu) => !menu)) return undefined
-  const cheapest = list
-    .filter((menu) => priceValue(menu) > 0)
-    .sort((a, b) => priceValue(a) - priceValue(b))[0]
-  return cheapest && { price: formatMenuPrice(cheapest.price), minimum: cheapest.settings.min_party_size, drinksApart: list.every(drinksChargedApart) }
+  let cheapest: PublicMenu | undefined
+  let lowestPrice = Infinity
+  let drinksApart = true
+  for (const { id } of active || []) {
+    const menu = menus[String(id)]
+    if (!menu) return undefined
+    drinksApart &&= drinksChargedApart(menu)
+    const price = priceValue(menu)
+    if (price > 0 && price < lowestPrice) {
+      lowestPrice = price
+      cheapest = menu
+    }
+  }
+  return cheapest && { price: formatMenuPrice(cheapest.price), minimum: cheapest.settings.min_party_size, drinksApart }
 }
 
 export function pricedGroupMenus(): PublicMenu[] {
@@ -52,7 +64,8 @@ export function groupMenuCourses(menu: PublicMenu, lang: Lang, mains: number): G
       .filter((dish) => dish.descripcion.toLowerCase() !== UNNAMED_DISH)
       .flatMap((dish) => {
         const extra = dish.supplement_enabled && Number(dish.supplement_price) > 0 ? ` (+\u2060${euros(Number(dish.supplement_price), lang)})` : ''
-        return dishNames(localized(dish.descripcion, dish.descripcion_english, lang)).map((name) => name + extra)
+        const price = menu.menu_type === MENU_TYPE_A_LA_CARTE_GROUP && dish.price != null ? ` (${euros(dish.price, lang)})` : ''
+        return dishNames(localized(dish.descripcion, dish.descripcion_english, lang)).map((name) => name + price + extra)
       })
     const limit = section.kind === 'entrantes' ? 2 : section.kind === 'postres' ? 4 : mains
     return { id: section.id, title: localized(section.title, section.title_english, lang), dishes: names.slice(0, limit), more: Math.max(0, names.length - limit) }
