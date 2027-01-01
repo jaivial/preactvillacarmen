@@ -1,6 +1,7 @@
 import { Link } from 'wouter-preact'
 import { localized, useI18n } from '../../lib/i18n'
 import { menuPath } from '../../lib/routes'
+import { VALENTINE_PATH } from '../../lib/valentineContent'
 import { initialMenu } from '../../lib/prerenderData'
 import { DiscoveryCard } from '../../components/DiscoveryCard'
 import type { GroupMenuDisplay, PublicMenu } from '../../lib/types'
@@ -66,6 +67,6 @@ export function GroupLanding({ menus, details }: { menus: GroupMenuDisplay[] | n
       <details><summary><span>{es ? '¿Podéis atender alergias o adaptar el menú?' : 'Can you accommodate allergies or adapt a menu?'}</span><span class="editorial-faq-icon" aria-hidden="true" /></summary><p>{es ? 'Consulta los alérgenos publicados y coméntanos cualquier necesidad antes de confirmar. El equipo te indicará las adaptaciones posibles; no des por hecho que un plato es apto sin confirmarlo.' : 'Check the published allergens and tell us about any requirements before confirming. Our team will explain possible adaptations; do not assume a dish is suitable without checking.'}</p></details>
       <details><summary><span>{es ? '¿Cómo pido una propuesta y confirmo la fecha?' : 'How do I request a proposal and confirm a date?'}</span><span class="editorial-faq-icon" aria-hidden="true" /></summary><p>{es ? 'Escríbenos desde Contacto con la fecha, el número de asistentes y el menú que te interesa. La fecha queda confirmada cuando recibes respuesta del equipo.' : 'Use Contact to send the date, guest count and preferred menu. Your date is confirmed when our team replies.'}</p></details>
     </section>
-    <aside class="container editorial-cta"><h2>{es ? 'Cuéntanos qué quieres celebrar' : 'Tell us what you are planning'}</h2><div class="editorial-actions"><Link className="btn primary" href="/contacto">{es ? 'Pedir una propuesta' : 'Request a proposal'}</Link><Link className="btn" href="/arroces-y-paellas">{es ? 'Ver arroces y paellas' : 'View rice and paellas'}</Link><Link className="btn" href="/reservas">{es ? 'Consultar reservas' : 'Check bookings'}</Link></div></aside>
+    <aside class="container editorial-cta"><h2>{es ? 'Cuéntanos qué quieres celebrar' : 'Tell us what you are planning'}</h2><div class="editorial-actions"><Link className="btn primary" href="/contacto">{es ? 'Pedir una propuesta' : 'Request a proposal'}</Link><Link className="btn" href="/arroces-y-paellas">{es ? 'Ver arroces y paellas' : 'View rice and paellas'}</Link><Link className="btn" href={VALENTINE_PATH} data-testid="group-landing-valentine-link">{es ? 'Menú San Valentín' : 'Valentine’s Day menu'}</Link><Link className="btn" href="/reservas">{es ? 'Consultar reservas' : 'Check bookings'}</Link></div></aside>
   </div>
 }

@@ -2,6 +2,7 @@ import type { Lang } from './i18n'
 import { localizedPath, routeMetadata, SITE_ORIGIN, SOCIAL_IMAGE, stripLanguagePrefix, type ItemRouteEntry, type MenuRouteEntry } from './routes'
 import { OPENING_HOURS, RESTAURANT } from './restaurant'
 import { resourceContent } from './resourceContent'
+import { VALENTINE_PATH } from './valentineContent'
 import { celebrationContent } from './celebrationContent'
 import { riceContent } from './editorialContent'
 import { menuSEOContent } from './menuSeoContent'
@@ -23,6 +24,7 @@ const editorialNames: Record<string, Record<Lang, string>> = {
   '/menusdegrupos': { es: 'Menús de grupos', en: 'Group menus' },
   '/arroces-y-paellas': { es: 'Arroces y paellas', en: 'Rice and paellas' },
   '/restaurante-albufera-catarroja': { es: 'Cerca de l’Albufera', en: 'Near l’Albufera' },
+  [VALENTINE_PATH]: { es: 'Menú San Valentín', en: 'Valentine’s Day menu' },
 }
 
 export function breadcrumbItems(pathname: string, lang: Lang, menus: MenuRouteEntry[] = [], items: ItemRouteEntry[] = []): BreadcrumbItem[] {

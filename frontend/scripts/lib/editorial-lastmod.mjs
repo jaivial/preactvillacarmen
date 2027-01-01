@@ -13,7 +13,7 @@
 // legales toman su fecha de la base de datos.
 export const EDITORIAL_LASTMOD = {
   '/menu/menu-fin-de-semana': '2026-11-16',
-  '/': '2026-12-31',
+  '/': '2027-01-01',
   '/contacto': '2026-10-29',
   '/arroces-y-paellas': '2026-12-31',
   '/guia-arroces-valencianos': '2026-10-31',
@@ -25,7 +25,8 @@ export const EDITORIAL_LASTMOD = {
   '/bautizos': '2026-12-03',
   '/eventos-empresa': '2026-12-03',
   '/cumpleanos': '2026-12-03',
-  '/menusdegrupos': '2026-12-03',
+  '/menusdegrupos': '2026-12-31',
+  '/menu/menu-san-valentin': '2027-01-01',
   '/postres': '2026-10-25',
   '/cafes': '2026-11-01',
   '/bebidas': '2026-10-25',

@@ -111,7 +111,6 @@ function ClientApp() {
         <Route path="/reservas-especiales-politica" component={ReservasEspecialesPolitica} />
         <Route path="/reservas-especiales-politica.html" component={ReservasEspecialesPolitica} />
         <Route path="/baja-publicidad" component={Unsubscribe} />
-        <Route path="/menusanvalentin" component={() => <Placeholder titleKey="nav.valentine" />} />
         <Route path="/regala" component={() => <Placeholder titleKey="nav.gift" />} />
 
         <Route path="/tarjetas-regalo" component={GiftCardsCatalogPage} />
