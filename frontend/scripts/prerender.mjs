@@ -164,6 +164,7 @@ const gitDate = (file) => {
   try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', `frontend/${file}`], { cwd: repository, encoding: 'utf8' }).trim() }
   catch { return '' }
 }
+// Weddings, birthdays and company events share their files: only the map dates them.
 const editorialFiles = new Map([
   ['/', 'src/routes/client/Home.tsx'],
   ['/contacto', 'src/routes/client/Contacto.tsx'],
@@ -173,11 +174,8 @@ const editorialFiles = new Map([
   ['/restaurante-albufera-catarroja', 'src/lib/resourceContent.ts'],
   [ssr.VALENTINE_PATH, 'src/lib/valentineContent.ts'],
   ['/eventos', 'src/routes/client/Eventos.tsx'],
-  ['/bodas', 'src/routes/client/CelebrationLanding.tsx'],
   ['/comuniones', 'src/lib/familyCelebrationContent.ts'],
   ['/bautizos', 'src/lib/familyCelebrationContent.ts'],
-  ['/eventos-empresa', 'src/lib/celebrationContent.ts'],
-  ['/cumpleanos', 'src/lib/celebrationContent.ts'],
   ['/menusdegrupos', 'src/routes/client/GroupLanding.tsx'],
   ['/postres', 'src/routes/client/Postres.tsx'],
   ['/cafes', 'src/routes/client/Cafes.tsx'],
