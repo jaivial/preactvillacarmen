@@ -96,6 +96,13 @@ function proxyToTarget(
 
       const headers = { ...proxyRes.headers }
       res.writeHead(proxyRes.statusCode ?? 502, headers)
+      if (headers['content-type']?.startsWith('text/event-stream')) {
+        // Keep the connection timeout for API requests, not for an open SSE response.
+        proxyReq.setTimeout(0)
+        res.on('close', () => proxyRes.destroy())
+        proxyRes.on('error', () => res.destroy())
+        res.flushHeaders()
+      }
       proxyRes.pipe(res)
     }
   )

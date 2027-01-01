@@ -1,13 +1,12 @@
 import { Link } from 'wouter-preact'
 import { GroupMenuCards } from '../../components/GroupMenuCards'
-import { partyFrom } from '../../lib/groupMenus'
+import { partyFrom, type GroupMenuSummary } from '../../lib/groupMenus'
 import { useI18n } from '../../lib/i18n'
 import { prerenderData } from '../../lib/prerenderData'
 import { VALENTINE_PATH } from '../../lib/valentineContent'
-import type { GroupMenuDisplay } from '../../lib/types'
 import { euros } from './menuPublicHelpers'
 
-export function GroupLanding({ menus }: { menus: GroupMenuDisplay[] | null | undefined }) {
+export function GroupLanding({ menus }: { menus: GroupMenuSummary[] | null | undefined }) {
   const { lang } = useI18n()
   const es = lang === 'es'
   const from = prerenderData().groupMenuFrom

@@ -8,14 +8,17 @@ import { OPENING_HOURS, RESTAURANT } from './restaurant'
 // Coordination id: group_menu_reference_v1 - communions and christenings have no
 // menu of their own: both pages show the active group menus as a reference.
 // Prices and minimums always come from the catalog; without it no figure is shown.
-// Fixed facts and where they are published: no children's version (conditions of the
-// group menus), high chairs at 2 € (booking form), parking and distances (/contacto).
+// High chairs at 2 €: booking form. Parking and distances: /contacto.
 export type FamilyCelebrationContent = EditorialContent & {
   menus: { heading: string; note: string; empty: string; link: string }
 }
 
 const weekend = OPENING_HOURS[3]
 const address = `${RESTAURANT.street}, ${RESTAURANT.locality}`
+const childrenMenu = {
+  es: 'Sí, podemos preparar un menú infantil a petición. Dinos cuántos niños vendrán y qué edad tienen al pedir tu propuesta.',
+  en: 'Yes, a children’s menu is available on request. Tell us how many children are coming and their ages when you request your proposal.',
+}
 
 function facts(lang: Lang) {
   const from = prerenderData().groupMenuFrom
@@ -59,7 +62,7 @@ const communion: Record<Lang, () => FamilyCelebrationContent> = {
         { question: '¿Cuánto cuesta el menú de una comunión?', answer: prices
           ? `Los menús de grupo tienen estos precios por persona: ${prices}. ${drinksApart ? 'La bebida y los suplementos de algunos platos van aparte.' : 'Algunos platos llevan suplemento.'}`
           : 'Depende del menú de grupo que elijáis, de la bebida y de los platos con suplemento. Pídenos la propuesta con la fecha y el número de invitados.' },
-        { question: '¿Hay menú infantil para los niños de la comunión?', answer: 'Los menús de grupo publicados no tienen versión infantil. Dinos cuántos niños vendrán y qué edad tienen, y en la propuesta te confirmaremos qué opciones hay y cómo se cuentan sus plazas.' },
+        { question: '¿Hay menú infantil para los niños de la comunión?', answer: childrenMenu.es },
         { question: '¿Podemos ver los salones antes de decidir?', answer: 'Sí, pide una cita desde Contacto y te diremos qué día puedes venir a ver el espacio.' },
         { question: '¿Qué hacemos si un invitado tiene alergias o intolerancias?', answer: 'Indícalo al pedir la propuesta. El equipo revisará con vosotros los alérgenos de cada plato y las opciones posibles.' },
         { question: '¿Dónde se celebra la comida?', answer: `En ${address}, en el límite con Albal y a unos 8 km en línea recta del centro de Valencia. Hay aparcamiento junto al restaurante.` },
@@ -88,7 +91,7 @@ const communion: Record<Lang, () => FamilyCelebrationContent> = {
         { question: 'How much does a communion menu cost?', answer: prices
           ? `The group menus have these prices per person: ${prices}. ${drinksApart ? 'Drinks are charged separately, and so are dishes with a supplement.' : 'Some dishes have a supplement.'}`
           : 'It depends on the group menu you choose, the drinks and any dishes with a supplement. Request a proposal with your date and guest count.' },
-        { question: 'Is there a children’s menu for communions?', answer: 'The published group menus have no children’s version. Tell us how many children are coming and how old they are, and your proposal will confirm the options and how their seats are counted.' },
+        { question: 'Is there a children’s menu for communions?', answer: childrenMenu.en },
         { question: 'Can we see the rooms before deciding?', answer: 'Yes, ask for an appointment through Contact and we will tell you which day you can come and see the space.' },
         { question: 'What if a guest has allergies or intolerances?', answer: 'Tell us when you request the proposal. Our team will go through the allergens in each dish and the possible options with you.' },
         { question: 'Where is the lunch held?', answer: `At ${address}, on the border with Albal and about 8 km from Valencia city centre as the crow flies. There is parking next to the restaurant.` },
@@ -121,6 +124,7 @@ const christening: Record<Lang, () => FamilyCelebrationContent> = {
           ? `Depende del menú de grupo: ${prices}, siempre por persona. Por ejemplo, 20 menús de ${price} suman ${example}, sin contar ${drinksApart ? 'bebida ni suplementos' : 'suplementos'}.`
           : 'Depende del menú de grupo que elijáis y de la bebida. Dinos el día y cuántos seréis y te enviaremos la propuesta con el precio.' },
         { question: '¿Podemos ir a comer directamente después de la ceremonia?', answer: 'Sí, siempre que encaje con nuestro horario de mediodía. Indícanos la hora prevista y acordamos contigo cuándo os sentáis a la mesa.' },
+        { question: '¿Hay menú infantil para los niños del bautizo?', answer: childrenMenu.es },
         { question: '¿Tenéis tronas? ¿Podemos llevar el carrito?', answer: 'Sí. Tenemos tronas y podéis venir con el carrito. En las reservas de mesa, cada trona lleva un suplemento de 2 €. Dinos cuántas tronas y carritos serán y te lo confirmaremos en la propuesta.' },
         { question: '¿Y si somos pocos para un menú de grupo?', answer: `${minimum ? `Los menús de grupo son a partir de ${minimum} personas. ` : ''}Para un bautizo más pequeño puedes reservar mesa y comer con el menú del día o el de fin de semana.` },
         { question: '¿Se puede aparcar cerca del restaurante?', answer: 'Sí, hay aparcamiento junto al restaurante. Si necesitas una plaza adaptada, consúltanos antes de venir.' },
@@ -150,6 +154,7 @@ const christening: Record<Lang, () => FamilyCelebrationContent> = {
           ? `It depends on the group menu: ${prices}, always per person. For example, 20 menus at ${price} come to ${example}, before ${drinksApart ? 'drinks and supplements' : 'supplements'}.`
           : 'It depends on the group menu you choose and the drinks. Tell us the day and how many of you are coming and we will send a proposal with the price.' },
         { question: 'Can we come to lunch straight after the ceremony?', answer: 'Yes, as long as it fits our lunch hours. Tell us the expected time and we will agree with you when to sit down.' },
+        { question: 'Is there a children’s menu for christenings?', answer: childrenMenu.en },
         { question: 'Do you have high chairs? Can we bring the pram?', answer: 'Yes. We have high chairs and you can bring your pram. On table bookings, each high chair has a €2 supplement. Tell us how many high chairs and prams to expect and we will confirm it in your proposal.' },
         { question: 'What if there are too few of us for a group menu?', answer: `${minimum ? `Group menus are for ${minimum} people or more. ` : ''}For a smaller christening you can book a table and have the set lunch or the weekend menu.` },
         { question: 'Is there parking near the restaurant?', answer: 'Yes, there is parking next to the restaurant. If you need an accessible space, ask us before you come.' },

@@ -1,7 +1,7 @@
 import { euros, formatMenuPrice, getMenuViewSections } from '../routes/client/menuPublicHelpers'
 import { localized, type Lang } from './i18n'
 import { drinksChargedApart } from './menuBeverageNote'
-import { prerenderData } from './prerenderData'
+import { initialGroupMenu, prerenderData } from './prerenderData'
 import type { GroupMenuDisplay, PublicMenu } from './types'
 
 // Coordination id: group_menu_reference_v1 - everything the public pages say
@@ -10,13 +10,14 @@ import type { GroupMenuDisplay, PublicMenu } from './types'
 // minimum is 1 when the menu sets none (backendAdapters). drinksApart: no active
 // menu includes the drinks in its price.
 export type GroupMenuFrom = { price: string; minimum: number; drinksApart: boolean }
+export type GroupMenuSummary = Pick<GroupMenuDisplay, 'id' | 'slug' | 'seo_slug' | 'menu_title' | 'menu_title_english'>
 
 // 0 or NaN when the menu has no price.
 export const priceValue = (menu: PublicMenu) => Number(String(menu.price || '').replace(',', '.'))
 
 // Cheapest active menu with a price. Undefined means no page may quote one: no
 // active menus, no prices, or a menu whose price could not be read.
-export function groupMenuFrom(active: GroupMenuDisplay[] | null | undefined, menus: Record<string, PublicMenu>): GroupMenuFrom | undefined {
+export function groupMenuFrom(active: GroupMenuSummary[] | null | undefined, menus: Record<string, PublicMenu>): GroupMenuFrom | undefined {
   const list = (active || []).map((item) => menus[String(item.id)])
   if (list.some((menu) => !menu)) return undefined
   const cheapest = list
@@ -26,8 +27,8 @@ export function groupMenuFrom(active: GroupMenuDisplay[] | null | undefined, men
 }
 
 export function pricedGroupMenus(): PublicMenu[] {
-  const { groupMenus, menus } = prerenderData()
-  return (groupMenus || []).map((item) => menus[String(item.id)]).filter((menu) => menu && priceValue(menu) > 0)
+  const { groupMenus } = prerenderData()
+  return (groupMenus || []).map((item) => initialGroupMenu(item.id)).filter((menu): menu is PublicMenu => !!menu && priceValue(menu) > 0)
 }
 
 // ", a partir de 6 personas"; empty when the menu has no minimum.

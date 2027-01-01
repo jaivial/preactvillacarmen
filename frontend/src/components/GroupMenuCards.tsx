@@ -1,11 +1,10 @@
 import { Link } from 'wouter-preact'
-import { groupMenuCourses, priceValue } from '../lib/groupMenus'
+import { groupMenuCourses, priceValue, type GroupMenuSummary } from '../lib/groupMenus'
 import { localized, useI18n } from '../lib/i18n'
 import { groupMenuDrinks } from '../lib/menuBeverageNote'
-import { initialMenu } from '../lib/prerenderData'
+import { initialGroupMenu } from '../lib/prerenderData'
 import { menuPath } from '../lib/routes'
 import { euros } from '../routes/client/menuPublicHelpers'
-import type { GroupMenuDisplay } from '../lib/types'
 import './DiscoveryCard.css'
 
 // Local, responsive card photographs documented in docs/group-menu-photos.md.
@@ -43,11 +42,11 @@ const menuPhotos: Record<number, { name: string; alt: Record<'es' | 'en', string
  * catalog. A menu whose details are missing keeps only its name and link.
  * Coordination id: group_menu_reference_v1
  */
-export function GroupMenuCards({ menus, mains, testId }: { menus: GroupMenuDisplay[]; mains: number; testId: string }) {
+export function GroupMenuCards({ menus, mains, testId }: { menus: GroupMenuSummary[]; mains: number; testId: string }) {
   const { lang, t } = useI18n()
   const es = lang === 'es'
   return <div class="group-menu-comparison">{menus.map((item) => {
-    const menu = initialMenu(item.id)
+    const menu = initialGroupMenu(item.id)
     const title = localized(item.menu_title, item.menu_title_english, lang)
     const photo = menuPhotos[item.id]
     const id = `${testId}-${item.id}`
