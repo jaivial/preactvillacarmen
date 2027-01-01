@@ -42,7 +42,7 @@ const communion: Record<Lang, () => FamilyCelebrationContent> = {
     return {
       kicker: 'Comuniones en Alquería Villa Carmen', title: 'Comuniones cerca de Valencia: menús y salones en Catarroja',
       intro: `Celebra la comida de comunión en Alquería Villa Carmen, un restaurante con salones y jardines en Catarroja, cerca de Valencia.${guide} Para pedir tu propuesta, rellena el formulario de esta página con la fecha y el número de adultos y niños.`,
-      image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_2.webp', imageAlt: 'Salón para una celebración familiar en Alquería Villa Carmen',
+      image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_2.webp', imageAlt: 'Arreglo floral junto a un ventanal en Alquería Villa Carmen',
       menus: {
         heading: 'Menús de grupo para la comunión: opciones y precios',
         note: 'Estos son nuestros menús de grupo, como referencia: no hay un menú cerrado de comunión. Los platos y el precio final se confirman en tu propuesta.',
@@ -71,7 +71,7 @@ const communion: Record<Lang, () => FamilyCelebrationContent> = {
     return {
       kicker: 'Communions at Alqueria Villa Carmen', title: 'Communion lunches near Valencia: menus and rooms in Catarroja',
       intro: `Hold your communion lunch at Alqueria Villa Carmen, a restaurant with rooms and gardens in Catarroja, near Valencia.${guide} To request a proposal, fill in the form on this page with your date and the number of adults and children.`,
-      image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_2.webp', imageAlt: 'Room for a family celebration at Alqueria Villa Carmen',
+      image: 'https://villacarmenmedia.b-cdn.net/images/salones/16%3A9/salones16-9_2.webp', imageAlt: 'Flower arrangement beside a window at Alqueria Villa Carmen',
       menus: {
         heading: 'Group menus for your communion lunch: options and prices',
         note: 'These are our group menus, shown as a reference: there is no set communion menu. Your proposal confirms the dishes and the final price.',
